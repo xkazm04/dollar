@@ -1,9 +1,9 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Sparkles, Brain } from "lucide-react";
+import { Sparkles, Brain, Film } from "lucide-react";
 
-export type ConceptType = "nebula" | "neural";
+export type ConceptType = "nebula" | "neural" | "projector";
 
 interface ConceptSwitcherProps {
   current: ConceptType;
@@ -24,6 +24,13 @@ const concepts = [
     icon: Brain,
     color: "#06b6d4",
     description: "AI Network",
+  },
+  {
+    id: "projector" as const,
+    name: "Cinema",
+    icon: Film,
+    color: "#ffc864",
+    description: "Projector",
   },
 ];
 

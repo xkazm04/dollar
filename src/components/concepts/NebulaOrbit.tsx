@@ -228,6 +228,7 @@ function OrbitItem({
   index,
   total,
   isSelected,
+  hasSelection,
   onClick,
   orbitRadius,
 }: {
@@ -235,6 +236,7 @@ function OrbitItem({
   index: number;
   total: number;
   isSelected: boolean;
+  hasSelection: boolean;
   onClick: () => void;
   orbitRadius: number;
 }) {
@@ -243,6 +245,9 @@ function OrbitItem({
   const itemSize = 96; // Larger size for logos
   const isCompleted = project.status === "live";
   const isGrayed = !isCompleted;
+
+  // Spotlight effect: dim non-selected nodes when something is selected
+  const isDimmed = hasSelection && !isSelected;
 
   return (
     <motion.div
@@ -254,26 +259,78 @@ function OrbitItem({
       animate={{
         x: Math.cos((angle * Math.PI) / 180) * orbitRadius - itemSize / 2,
         y: Math.sin((angle * Math.PI) / 180) * orbitRadius - itemSize / 2,
+        scale: isSelected ? 1.2 : 1,
+        filter: isDimmed ? "blur(2px)" : "blur(0px)",
+        opacity: isDimmed ? 0.3 : 1,
       }}
       transition={{
         x: { duration: 0.5 },
         y: { duration: 0.5 },
+        scale: { type: "spring", stiffness: 300, damping: 20 },
+        filter: { duration: 0.4 },
+        opacity: { duration: 0.4 },
       }}
     >
       <motion.button
+        data-testid={`orbit-node-${project.id}`}
         onClick={onClick}
         className={`relative flex items-center justify-center cursor-pointer transition-all duration-500 ${
-          isSelected ? "z-20" : "z-10"
+          isSelected ? "z-30" : "z-10"
         }`}
         style={{
           width: itemSize,
           height: itemSize,
         }}
-        whileHover={{ scale: 1.15 }}
-        whileTap={{ scale: 0.95 }}
+        whileHover={!isDimmed ? { scale: 1.15 } : {}}
+        whileTap={!isDimmed ? { scale: 0.95 } : {}}
       >
+        {/* Radial glow burst for selected node */}
+        <AnimatePresence>
+          {isSelected && (
+            <motion.div
+              className="absolute rounded-2xl pointer-events-none"
+              style={{
+                width: itemSize + 60,
+                height: itemSize + 60,
+                left: -30,
+                top: -30,
+                background: `radial-gradient(circle, ${project.accentColor}50 0%, ${project.accentColor}20 40%, transparent 70%)`,
+              }}
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{
+                scale: [1, 1.4, 1.2],
+                opacity: [0, 1, 0.8],
+              }}
+              exit={{ scale: 0, opacity: 0 }}
+              transition={{
+                duration: 0.5,
+                ease: "easeOut",
+              }}
+            />
+          )}
+        </AnimatePresence>
+
+        {/* Pulsing glow ring for selected */}
+        {isSelected && (
+          <motion.div
+            className="absolute rounded-2xl pointer-events-none"
+            style={{
+              width: itemSize + 40,
+              height: itemSize + 40,
+              left: -20,
+              top: -20,
+              border: `2px solid ${project.accentColor}`,
+            }}
+            animate={{
+              scale: [1, 1.15, 1],
+              opacity: [0.6, 0.3, 0.6],
+            }}
+            transition={{ duration: 2, repeat: Infinity }}
+          />
+        )}
+
         {/* Glow backdrop - only for selected or completed */}
-        {(isSelected || isCompleted) && (
+        {(isSelected || isCompleted) && !isDimmed && (
           <motion.div
             className="absolute inset-0 rounded-2xl"
             style={{
@@ -288,12 +345,12 @@ function OrbitItem({
         )}
 
         {/* Main container - solid background, always on top */}
-        <div
+        <motion.div
           className={`relative w-full h-full rounded-2xl flex flex-col items-center justify-center gap-1 transition-all duration-300 ${
             isSelected
               ? "border-2"
               : isGrayed
-                ? "border border-white/[0.08]"
+                ? "border border-white/20"
                 : "border border-white/15 hover:border-white/25"
           }`}
           style={{
@@ -304,13 +361,21 @@ function OrbitItem({
                 : "linear-gradient(135deg, #0a0a12 0%, #0d0d16 100%)",
             borderColor: isSelected ? `${project.accentColor}80` : undefined,
             boxShadow: isSelected
-              ? `0 0 40px ${project.accentColor}40, inset 0 0 30px ${project.accentColor}10`
+              ? `0 0 60px ${project.accentColor}60, 0 0 100px ${project.accentColor}30, inset 0 0 30px ${project.accentColor}10`
               : isGrayed
                 ? "0 4px 20px rgba(0,0,0,0.5)"
                 : "0 8px 32px rgba(0,0,0,0.6)",
-            filter: isGrayed && !isSelected ? "grayscale(100%)" : "none",
-            opacity: isGrayed && !isSelected ? 0.6 : 1,
+            filter: isGrayed && !isSelected && !isDimmed ? "grayscale(100%)" : "none",
+            opacity: isGrayed && !isSelected && !isDimmed ? 0.6 : 1,
           }}
+          animate={isSelected ? {
+            boxShadow: [
+              `0 0 60px ${project.accentColor}60, 0 0 100px ${project.accentColor}30, inset 0 0 30px ${project.accentColor}10`,
+              `0 0 80px ${project.accentColor}70, 0 0 120px ${project.accentColor}40, inset 0 0 40px ${project.accentColor}15`,
+              `0 0 60px ${project.accentColor}60, 0 0 100px ${project.accentColor}30, inset 0 0 30px ${project.accentColor}10`,
+            ]
+          } : {}}
+          transition={{ duration: 2, repeat: Infinity }}
         >
           <Icon
             size={36}
@@ -318,7 +383,7 @@ function OrbitItem({
               color: isSelected
                 ? project.accentColor
                 : isGrayed
-                  ? "rgba(255,255,255,0.4)"
+                  ? "rgba(255,255,255,0.65)"
                   : "#fff"
             }}
             className="drop-shadow-lg transition-colors duration-300"
@@ -331,7 +396,7 @@ function OrbitItem({
               color: isSelected
                 ? project.accentColor
                 : isGrayed
-                  ? "rgba(255,255,255,0.3)"
+                  ? "rgba(255,255,255,0.7)"
                   : "rgba(255,255,255,0.7)"
             }}
           >
@@ -348,7 +413,7 @@ function OrbitItem({
               transition={{ duration: 2, repeat: Infinity }}
             />
           )}
-        </div>
+        </motion.div>
       </motion.button>
     </motion.div>
   );
@@ -360,6 +425,7 @@ function TextOrbitItem({
   index,
   total,
   isSelected,
+  hasSelection,
   onClick,
   orbitRadius,
 }: {
@@ -367,6 +433,7 @@ function TextOrbitItem({
   index: number;
   total: number;
   isSelected: boolean;
+  hasSelection: boolean;
   onClick: () => void;
   orbitRadius: number;
 }) {
@@ -375,6 +442,9 @@ function TextOrbitItem({
   const itemHeight = 80;
   const isCompleted = project.status === "live";
   const isGrayed = !isCompleted;
+
+  // Spotlight effect: dim non-selected nodes when something is selected
+  const isDimmed = hasSelection && !isSelected;
 
   return (
     <motion.div
@@ -386,26 +456,78 @@ function TextOrbitItem({
       animate={{
         x: Math.cos((angle * Math.PI) / 180) * orbitRadius - itemWidth / 2,
         y: Math.sin((angle * Math.PI) / 180) * orbitRadius - itemHeight / 2,
+        scale: isSelected ? 1.15 : 1,
+        filter: isDimmed ? "blur(2px)" : "blur(0px)",
+        opacity: isDimmed ? 0.3 : 1,
       }}
       transition={{
         x: { duration: 0.5 },
         y: { duration: 0.5 },
+        scale: { type: "spring", stiffness: 300, damping: 20 },
+        filter: { duration: 0.4 },
+        opacity: { duration: 0.4 },
       }}
     >
       <motion.button
+        data-testid={`orbit-node-featured-${project.id}`}
         onClick={onClick}
         className={`relative flex items-center justify-center cursor-pointer transition-all duration-500 ${
-          isSelected ? "z-20" : "z-10"
+          isSelected ? "z-30" : "z-10"
         }`}
         style={{
           width: itemWidth,
           height: itemHeight,
         }}
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.95 }}
+        whileHover={!isDimmed ? { scale: 1.08 } : {}}
+        whileTap={!isDimmed ? { scale: 0.95 } : {}}
       >
+        {/* Radial glow burst for selected node */}
+        <AnimatePresence>
+          {isSelected && (
+            <motion.div
+              className="absolute rounded-2xl pointer-events-none"
+              style={{
+                width: itemWidth + 60,
+                height: itemHeight + 60,
+                left: -30,
+                top: -30,
+                background: `radial-gradient(ellipse, ${project.accentColor}50 0%, ${project.accentColor}20 40%, transparent 70%)`,
+              }}
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{
+                scale: [1, 1.3, 1.15],
+                opacity: [0, 1, 0.8],
+              }}
+              exit={{ scale: 0, opacity: 0 }}
+              transition={{
+                duration: 0.5,
+                ease: "easeOut",
+              }}
+            />
+          )}
+        </AnimatePresence>
+
+        {/* Pulsing glow ring for selected */}
+        {isSelected && (
+          <motion.div
+            className="absolute rounded-2xl pointer-events-none"
+            style={{
+              width: itemWidth + 30,
+              height: itemHeight + 30,
+              left: -15,
+              top: -15,
+              border: `2px solid ${project.accentColor}`,
+            }}
+            animate={{
+              scale: [1, 1.1, 1],
+              opacity: [0.6, 0.3, 0.6],
+            }}
+            transition={{ duration: 2, repeat: Infinity }}
+          />
+        )}
+
         {/* Glow backdrop - only for selected or completed */}
-        {(isSelected || isCompleted) && (
+        {(isSelected || isCompleted) && !isDimmed && (
           <motion.div
             className="absolute inset-0 rounded-2xl"
             style={{
@@ -420,12 +542,12 @@ function TextOrbitItem({
         )}
 
         {/* Main container - solid background */}
-        <div
+        <motion.div
           className={`relative w-full h-full rounded-2xl flex items-center justify-center transition-all duration-300 ${
             isSelected
               ? "border-2"
               : isGrayed
-                ? "border border-white/[0.08]"
+                ? "border border-white/20"
                 : "border border-white/15 hover:border-white/25"
           }`}
           style={{
@@ -436,13 +558,21 @@ function TextOrbitItem({
                 : "linear-gradient(135deg, #0a0a12 0%, #0d0d16 100%)",
             borderColor: isSelected ? `${project.accentColor}80` : undefined,
             boxShadow: isSelected
-              ? `0 0 50px ${project.accentColor}40, inset 0 0 30px ${project.accentColor}10`
+              ? `0 0 60px ${project.accentColor}50, 0 0 100px ${project.accentColor}25, inset 0 0 30px ${project.accentColor}10`
               : isGrayed
                 ? "0 4px 20px rgba(0,0,0,0.5)"
                 : "0 8px 32px rgba(0,0,0,0.6)",
-            filter: isGrayed && !isSelected ? "grayscale(100%)" : "none",
-            opacity: isGrayed && !isSelected ? 0.6 : 1,
+            filter: isGrayed && !isSelected && !isDimmed ? "grayscale(100%)" : "none",
+            opacity: isGrayed && !isSelected && !isDimmed ? 0.6 : 1,
           }}
+          animate={isSelected ? {
+            boxShadow: [
+              `0 0 60px ${project.accentColor}50, 0 0 100px ${project.accentColor}25, inset 0 0 30px ${project.accentColor}10`,
+              `0 0 80px ${project.accentColor}60, 0 0 120px ${project.accentColor}35, inset 0 0 40px ${project.accentColor}15`,
+              `0 0 60px ${project.accentColor}50, 0 0 100px ${project.accentColor}25, inset 0 0 30px ${project.accentColor}10`,
+            ]
+          } : {}}
+          transition={{ duration: 2, repeat: Infinity }}
         >
           {/* Project name - styled text */}
           <span
@@ -451,7 +581,7 @@ function TextOrbitItem({
               color: isSelected
                 ? project.accentColor
                 : isGrayed
-                  ? "rgba(255,255,255,0.4)"
+                  ? "rgba(255,255,255,0.7)"
                   : "#fff",
               textShadow: isSelected
                 ? `0 0 20px ${project.accentColor}60`
@@ -471,7 +601,7 @@ function TextOrbitItem({
               transition={{ duration: 2, repeat: Infinity }}
             />
           )}
-        </div>
+        </motion.div>
       </motion.button>
     </motion.div>
   );
@@ -589,8 +719,159 @@ function OrbitRings({ radius }: { radius: number }) {
   );
 }
 
-// Center brand display - expanded for future screenshot
+// Light beam connecting selected node to center
+function LightBeam({
+  selectedProject,
+  selectedIndex,
+  total,
+  orbitRadius,
+}: {
+  selectedProject: Project | null;
+  selectedIndex: number | null;
+  total: number;
+  orbitRadius: number;
+}) {
+  if (!selectedProject || selectedIndex === null) return null;
+
+  const angle = (selectedIndex / total) * 360 - 90;
+  const nodeX = Math.cos((angle * Math.PI) / 180) * orbitRadius;
+  const nodeY = Math.sin((angle * Math.PI) / 180) * orbitRadius;
+
+  return (
+    <svg
+      className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-5"
+      style={{ width: orbitRadius * 2 + 200, height: orbitRadius * 2 + 200 }}
+      viewBox={`${-orbitRadius - 100} ${-orbitRadius - 100} ${orbitRadius * 2 + 200} ${orbitRadius * 2 + 200}`}
+    >
+      <defs>
+        <linearGradient id="beamGradientNebula" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor={selectedProject.accentColor} stopOpacity="0" />
+          <stop offset="30%" stopColor={selectedProject.accentColor} stopOpacity="0.6" />
+          <stop offset="70%" stopColor={selectedProject.accentColor} stopOpacity="0.6" />
+          <stop offset="100%" stopColor={selectedProject.accentColor} stopOpacity="0" />
+        </linearGradient>
+        <filter id="beamGlowNebula">
+          <feGaussianBlur stdDeviation="4" result="coloredBlur" />
+          <feMerge>
+            <feMergeNode in="coloredBlur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+
+      {/* Main beam line */}
+      <motion.line
+        x1={0}
+        y1={0}
+        x2={nodeX}
+        y2={nodeY}
+        stroke={`url(#beamGradientNebula)`}
+        strokeWidth={3}
+        filter="url(#beamGlowNebula)"
+        initial={{ pathLength: 0, opacity: 0 }}
+        animate={{ pathLength: 1, opacity: 1 }}
+        exit={{ pathLength: 0, opacity: 0 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+      />
+
+      {/* Pulsing particle traveling along the beam */}
+      <motion.circle
+        r={5}
+        fill={selectedProject.accentColor}
+        filter="url(#beamGlowNebula)"
+        initial={{ cx: 0, cy: 0, opacity: 0 }}
+        animate={{
+          cx: [0, nodeX, 0],
+          cy: [0, nodeY, 0],
+          opacity: [0.8, 1, 0.8],
+        }}
+        transition={{
+          duration: 2,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+      />
+    </svg>
+  );
+}
+
+// Center brand display - expanded for future screenshot with staggered animations
 function BrandCenter({ selectedProject }: { selectedProject: Project | null }) {
+  // Stagger animation variants for content reveal
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.12,
+        delayChildren: 0.1,
+      },
+    },
+    exit: {
+      opacity: 0,
+      scale: 0.9,
+      transition: {
+        staggerChildren: 0.05,
+        staggerDirection: -1,
+        duration: 0.3,
+      },
+    },
+  };
+
+  const iconVariants = {
+    hidden: { opacity: 0, scale: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      scale: 1,
+      y: 0,
+      transition: {
+        type: "spring" as const,
+        stiffness: 400,
+        damping: 15,
+      },
+    },
+    exit: { opacity: 0, scale: 0, y: -20, transition: { duration: 0.2 } },
+  };
+
+  const titleVariants = {
+    hidden: { opacity: 0, y: 30 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        type: "spring" as const,
+        stiffness: 300,
+        damping: 20,
+      },
+    },
+    exit: { opacity: 0, y: -20, transition: { duration: 0.2 } },
+  };
+
+  const descriptionVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.4, ease: "easeOut" as const },
+    },
+    exit: { opacity: 0, transition: { duration: 0.15 } },
+  };
+
+  const actionVariants = {
+    hidden: { opacity: 0, scale: 0.8 },
+    visible: {
+      opacity: 1,
+      scale: 1,
+      transition: {
+        type: "spring" as const,
+        stiffness: 250,
+        damping: 20,
+        delay: 0.1,
+      },
+    },
+    exit: { opacity: 0, scale: 0.8, transition: { duration: 0.15 } },
+  };
+
   return (
     <motion.div
       className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10"
@@ -602,7 +883,7 @@ function BrandCenter({ selectedProject }: { selectedProject: Project | null }) {
             key="brand"
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
+            exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.3 } }}
             className="text-center"
           >
             {/* Smooth floating container using CSS transform for GPU acceleration */}
@@ -670,13 +951,15 @@ function BrandCenter({ selectedProject }: { selectedProject: Project | null }) {
         ) : (
           <motion.div
             key={selectedProject.id}
-            initial={{ opacity: 0, scale: 0.8, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.8, y: -20 }}
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
             className="text-center max-w-lg px-8"
           >
-            {/* App icon with glow */}
+            {/* App icon with glow - pops in */}
             <motion.div
+              variants={iconVariants}
               className={`inline-flex items-center justify-center w-24 h-24 rounded-3xl bg-gradient-to-br ${selectedProject.gradient} mb-6`}
               style={{
                 boxShadow: `0 0 60px ${selectedProject.accentColor}50`,
@@ -693,7 +976,9 @@ function BrandCenter({ selectedProject }: { selectedProject: Project | null }) {
               <selectedProject.icon size={48} className="text-white" />
             </motion.div>
 
-            <h2
+            {/* Title slides up */}
+            <motion.h2
+              variants={titleVariants}
               className="text-5xl font-bold mb-4"
               style={{
                 background: `linear-gradient(135deg, #fff 0%, ${selectedProject.accentColor} 100%)`,
@@ -702,14 +987,19 @@ function BrandCenter({ selectedProject }: { selectedProject: Project | null }) {
               }}
             >
               {selectedProject.name}
-            </h2>
+            </motion.h2>
 
-            <p className="text-white/50 text-lg leading-relaxed mb-8">
+            {/* Description fades in */}
+            <motion.p
+              variants={descriptionVariants}
+              className="text-white/50 text-lg leading-relaxed mb-8"
+            >
               {selectedProject.description}
-            </p>
+            </motion.p>
 
             {/* Screenshot placeholder area */}
-            <div
+            <motion.div
+              variants={descriptionVariants}
               className="w-full h-48 rounded-xl mb-8 flex items-center justify-center"
               style={{
                 background: "rgba(255,255,255,0.03)",
@@ -717,13 +1007,15 @@ function BrandCenter({ selectedProject }: { selectedProject: Project | null }) {
               }}
             >
               <span className="text-white/20 text-sm">Screenshot coming soon</span>
-            </div>
+            </motion.div>
 
             {selectedProject.status === "live" && selectedProject.url ? (
               <motion.a
+                variants={actionVariants}
                 href={selectedProject.url}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-testid="launch-app-btn"
                 className={`inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r ${selectedProject.gradient} text-white font-semibold text-lg`}
                 style={{
                   boxShadow: `0 0 30px ${selectedProject.accentColor}40`,
@@ -734,14 +1026,14 @@ function BrandCenter({ selectedProject }: { selectedProject: Project | null }) {
                 Launch App <ExternalLink size={20} />
               </motion.a>
             ) : (
-              <div className="space-y-4">
+              <motion.div variants={actionVariants} className="space-y-4">
                 <div className="flex items-center justify-center gap-4">
                   <div className="h-3 w-64 bg-white/10 rounded-full overflow-hidden">
                     <motion.div
                       className={`h-full bg-gradient-to-r ${selectedProject.gradient} rounded-full`}
                       initial={{ width: 0 }}
                       animate={{ width: `${selectedProject.progress}%` }}
-                      transition={{ duration: 1.2, ease: "easeOut" }}
+                      transition={{ duration: 1.2, ease: "easeOut", delay: 0.4 }}
                     />
                   </div>
                   <span
@@ -752,7 +1044,7 @@ function BrandCenter({ selectedProject }: { selectedProject: Project | null }) {
                   </span>
                 </div>
                 <p className="text-white/30 text-sm uppercase tracking-wider">In Development</p>
-              </div>
+              </motion.div>
             )}
           </motion.div>
         )}
@@ -769,6 +1061,12 @@ export default function NebulaOrbit({ projects, orbitMode }: NebulaOrbitProps) {
   // Use appropriate node component based on mode
   const NodeComponent = orbitMode === "featured" ? TextOrbitItem : OrbitItem;
 
+  // Track selection state for spotlight effect
+  const hasSelection = selectedProject !== null;
+  const selectedIndex = selectedProject
+    ? projects.findIndex((p) => p.id === selectedProject.id)
+    : null;
+
   return (
     <div className="relative w-full h-screen bg-[#050508] overflow-hidden">
       {/* Layered background effects */}
@@ -783,6 +1081,18 @@ export default function NebulaOrbit({ projects, orbitMode }: NebulaOrbitProps) {
       {/* Orbit visualization */}
       <OrbitRings radius={orbitRadius} />
 
+      {/* Light beam connecting selected node to center */}
+      <AnimatePresence>
+        {selectedProject && (
+          <LightBeam
+            selectedProject={selectedProject}
+            selectedIndex={selectedIndex}
+            total={projects.length}
+            orbitRadius={orbitRadius}
+          />
+        )}
+      </AnimatePresence>
+
       {/* Orbit items - z-20 ensures nodes are above background elements */}
       <div className="absolute left-1/2 top-1/2 z-20">
         {projects.map((project, index) => (
@@ -792,6 +1102,7 @@ export default function NebulaOrbit({ projects, orbitMode }: NebulaOrbitProps) {
             index={index}
             total={projects.length}
             isSelected={selectedProject?.id === project.id}
+            hasSelection={hasSelection}
             onClick={() =>
               setSelectedProject(
                 selectedProject?.id === project.id ? null : project
@@ -809,6 +1120,7 @@ export default function NebulaOrbit({ projects, orbitMode }: NebulaOrbitProps) {
       <AnimatePresence>
         {selectedProject && (
           <motion.button
+            data-testid="close-project-btn"
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}

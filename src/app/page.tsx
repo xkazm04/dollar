@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { projects, featuredProjects } from "@/data/projects";
 import NebulaOrbit from "@/components/concepts/NebulaOrbit";
 import NeuralNetwork from "@/components/concepts/NeuralNetwork";
+import Projector from "@/app/features/Projector";
 import ConceptSwitcher, {
   ConceptType,
 } from "@/components/ui/ConceptSwitcher";
@@ -50,6 +51,19 @@ export default function Home() {
             className="absolute inset-0"
           >
             <NeuralNetwork projects={activeProjects} orbitMode={orbitMode} />
+          </motion.div>
+        )}
+
+        {currentConcept === "projector" && (
+          <motion.div
+            key={`projector-${orbitMode}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
+            className="absolute inset-0"
+          >
+            <Projector projects={activeProjects} orbitMode={orbitMode} />
           </motion.div>
         )}
       </AnimatePresence>

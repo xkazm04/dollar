@@ -617,6 +617,7 @@ function NeuralNode({
   index,
   total,
   isSelected,
+  hasSelection,
   onClick,
   orbitRadius,
 }: {
@@ -624,6 +625,7 @@ function NeuralNode({
   index: number;
   total: number;
   isSelected: boolean;
+  hasSelection: boolean;
   onClick: () => void;
   orbitRadius: number;
 }) {
@@ -635,22 +637,62 @@ function NeuralNode({
   const isCompleted = project.status === "live";
   const isGrayed = !isCompleted;
 
+  // Spotlight effect: dim non-selected nodes when something is selected
+  const isDimmed = hasSelection && !isSelected;
+
   return (
     <motion.div
       className="absolute left-1/2 top-1/2"
       style={{ x: x - nodeSize / 2, y: y - nodeSize / 2 }}
       initial={{ opacity: 0, scale: 0 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ delay: index * 0.1, type: "spring" }}
+      animate={{
+        opacity: isDimmed ? 0.3 : 1,
+        scale: isSelected ? 1.2 : 1,
+        filter: isDimmed ? "blur(2px)" : "blur(0px)",
+      }}
+      transition={{
+        delay: index * 0.1,
+        type: "spring",
+        scale: { type: "spring", stiffness: 300, damping: 20 },
+        filter: { duration: 0.4 },
+        opacity: { duration: 0.4 },
+      }}
     >
       <motion.button
+        data-testid={`neural-node-${project.id}`}
         onClick={onClick}
-        className="relative group"
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.95 }}
+        className={`relative group ${isSelected ? "z-30" : "z-10"}`}
+        whileHover={!isDimmed ? { scale: 1.1 } : {}}
+        whileTap={!isDimmed ? { scale: 0.95 } : {}}
       >
+        {/* Radial glow burst for selected node */}
+        <AnimatePresence>
+          {isSelected && (
+            <motion.div
+              className="absolute rounded-full pointer-events-none"
+              style={{
+                width: nodeSize + 60,
+                height: nodeSize + 60,
+                left: -30,
+                top: -30,
+                background: `radial-gradient(circle, ${project.accentColor}50 0%, ${project.accentColor}20 40%, transparent 70%)`,
+              }}
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{
+                scale: [1, 1.4, 1.2],
+                opacity: [0, 1, 0.8],
+              }}
+              exit={{ scale: 0, opacity: 0 }}
+              transition={{
+                duration: 0.5,
+                ease: "easeOut",
+              }}
+            />
+          )}
+        </AnimatePresence>
+
         {/* Outer pulse ring - only for selected or completed */}
-        {(isSelected || isCompleted) && (
+        {(isSelected || isCompleted) && !isDimmed && (
           <motion.div
             className="absolute rounded-full"
             style={{
@@ -665,7 +707,7 @@ function NeuralNode({
               isSelected
                 ? {
                     scale: [1, 1.2, 1],
-                    opacity: [0.2, 0.4, 0.2],
+                    opacity: [0.2, 0.5, 0.2],
                   }
                 : {}
             }
@@ -674,12 +716,12 @@ function NeuralNode({
         )}
 
         {/* Main node - solid background, always on top */}
-        <div
+        <motion.div
           className={`relative flex flex-col items-center justify-center gap-2 rounded-full transition-all duration-300 ${
             isSelected
               ? "border-2"
               : isGrayed
-                ? "border border-white/[0.08]"
+                ? "border border-white/20"
                 : "border-2 border-white/15 hover:border-white/25"
           }`}
           style={{
@@ -696,13 +738,21 @@ function NeuralNode({
                 ? "rgba(255,255,255,0.05)"
                 : undefined,
             boxShadow: isSelected
-              ? `0 0 40px ${project.accentColor}40, inset 0 0 30px ${project.accentColor}15`
+              ? `0 0 60px ${project.accentColor}60, 0 0 100px ${project.accentColor}30, inset 0 0 30px ${project.accentColor}15`
               : isGrayed
                 ? "0 4px 20px rgba(0,0,0,0.5)"
                 : "0 0 30px rgba(0,0,0,0.5)",
-            filter: isGrayed && !isSelected ? "grayscale(100%)" : "none",
-            opacity: isGrayed && !isSelected ? 0.5 : 1,
+            filter: isGrayed && !isSelected && !isDimmed ? "grayscale(100%)" : "none",
+            opacity: isGrayed && !isSelected && !isDimmed ? 0.5 : 1,
           }}
+          animate={isSelected ? {
+            boxShadow: [
+              `0 0 60px ${project.accentColor}60, 0 0 100px ${project.accentColor}30, inset 0 0 30px ${project.accentColor}15`,
+              `0 0 80px ${project.accentColor}70, 0 0 120px ${project.accentColor}40, inset 0 0 40px ${project.accentColor}20`,
+              `0 0 60px ${project.accentColor}60, 0 0 100px ${project.accentColor}30, inset 0 0 30px ${project.accentColor}15`,
+            ]
+          } : {}}
+          transition={{ duration: 2, repeat: Infinity }}
         >
           <Icon
             size={36}
@@ -710,7 +760,7 @@ function NeuralNode({
               color: isSelected
                 ? project.accentColor
                 : isGrayed
-                  ? "rgba(255,255,255,0.35)"
+                  ? "rgba(255,255,255,0.65)"
                   : "#fff",
             }}
             className="transition-colors duration-300"
@@ -722,7 +772,7 @@ function NeuralNode({
               color: isSelected
                 ? project.accentColor
                 : isGrayed
-                  ? "rgba(255,255,255,0.25)"
+                  ? "rgba(255,255,255,0.7)"
                   : "rgba(255,255,255,0.7)",
             }}
           >
@@ -773,7 +823,7 @@ function NeuralNode({
               transition={{ duration: 1.5, repeat: Infinity }}
             />
           )}
-        </div>
+        </motion.div>
       </motion.button>
     </motion.div>
   );
@@ -785,6 +835,7 @@ function TextNeuralNode({
   index,
   total,
   isSelected,
+  hasSelection,
   onClick,
   orbitRadius,
 }: {
@@ -792,6 +843,7 @@ function TextNeuralNode({
   index: number;
   total: number;
   isSelected: boolean;
+  hasSelection: boolean;
   onClick: () => void;
   orbitRadius: number;
 }) {
@@ -803,22 +855,62 @@ function TextNeuralNode({
   const isCompleted = project.status === "live";
   const isGrayed = !isCompleted;
 
+  // Spotlight effect: dim non-selected nodes when something is selected
+  const isDimmed = hasSelection && !isSelected;
+
   return (
     <motion.div
       className="absolute left-1/2 top-1/2"
       style={{ x: x - nodeWidth / 2, y: y - nodeHeight / 2 }}
       initial={{ opacity: 0, scale: 0 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ delay: index * 0.1, type: "spring" }}
+      animate={{
+        opacity: isDimmed ? 0.3 : 1,
+        scale: isSelected ? 1.15 : 1,
+        filter: isDimmed ? "blur(2px)" : "blur(0px)",
+      }}
+      transition={{
+        delay: index * 0.1,
+        type: "spring",
+        scale: { type: "spring", stiffness: 300, damping: 20 },
+        filter: { duration: 0.4 },
+        opacity: { duration: 0.4 },
+      }}
     >
       <motion.button
+        data-testid={`neural-node-featured-${project.id}`}
         onClick={onClick}
-        className="relative group"
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.95 }}
+        className={`relative group ${isSelected ? "z-30" : "z-10"}`}
+        whileHover={!isDimmed ? { scale: 1.08 } : {}}
+        whileTap={!isDimmed ? { scale: 0.95 } : {}}
       >
+        {/* Radial glow burst for selected node */}
+        <AnimatePresence>
+          {isSelected && (
+            <motion.div
+              className="absolute rounded-2xl pointer-events-none"
+              style={{
+                width: nodeWidth + 60,
+                height: nodeHeight + 60,
+                left: -30,
+                top: -30,
+                background: `radial-gradient(ellipse, ${project.accentColor}50 0%, ${project.accentColor}20 40%, transparent 70%)`,
+              }}
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{
+                scale: [1, 1.3, 1.15],
+                opacity: [0, 1, 0.8],
+              }}
+              exit={{ scale: 0, opacity: 0 }}
+              transition={{
+                duration: 0.5,
+                ease: "easeOut",
+              }}
+            />
+          )}
+        </AnimatePresence>
+
         {/* Outer pulse ring - only for selected or completed */}
-        {(isSelected || isCompleted) && (
+        {(isSelected || isCompleted) && !isDimmed && (
           <motion.div
             className="absolute rounded-2xl"
             style={{
@@ -833,7 +925,7 @@ function TextNeuralNode({
               isSelected
                 ? {
                     scale: [1, 1.15, 1],
-                    opacity: [0.2, 0.4, 0.2],
+                    opacity: [0.2, 0.5, 0.2],
                   }
                 : {}
             }
@@ -842,12 +934,12 @@ function TextNeuralNode({
         )}
 
         {/* Main node - solid background */}
-        <div
+        <motion.div
           className={`relative flex items-center justify-center rounded-2xl transition-all duration-300 ${
             isSelected
               ? "border-2"
               : isGrayed
-                ? "border border-white/[0.08]"
+                ? "border border-white/20"
                 : "border-2 border-white/15 hover:border-white/25"
           }`}
           style={{
@@ -864,13 +956,21 @@ function TextNeuralNode({
                 ? "rgba(255,255,255,0.05)"
                 : undefined,
             boxShadow: isSelected
-              ? `0 0 50px ${project.accentColor}40, inset 0 0 30px ${project.accentColor}15`
+              ? `0 0 60px ${project.accentColor}50, 0 0 100px ${project.accentColor}25, inset 0 0 30px ${project.accentColor}15`
               : isGrayed
                 ? "0 4px 20px rgba(0,0,0,0.5)"
                 : "0 0 30px rgba(0,0,0,0.5)",
-            filter: isGrayed && !isSelected ? "grayscale(100%)" : "none",
-            opacity: isGrayed && !isSelected ? 0.5 : 1,
+            filter: isGrayed && !isSelected && !isDimmed ? "grayscale(100%)" : "none",
+            opacity: isGrayed && !isSelected && !isDimmed ? 0.5 : 1,
           }}
+          animate={isSelected ? {
+            boxShadow: [
+              `0 0 60px ${project.accentColor}50, 0 0 100px ${project.accentColor}25, inset 0 0 30px ${project.accentColor}15`,
+              `0 0 80px ${project.accentColor}60, 0 0 120px ${project.accentColor}35, inset 0 0 40px ${project.accentColor}20`,
+              `0 0 60px ${project.accentColor}50, 0 0 100px ${project.accentColor}25, inset 0 0 30px ${project.accentColor}15`,
+            ]
+          } : {}}
+          transition={{ duration: 2, repeat: Infinity }}
         >
           {/* Project name - styled text */}
           <span
@@ -879,7 +979,7 @@ function TextNeuralNode({
               color: isSelected
                 ? project.accentColor
                 : isGrayed
-                  ? "rgba(255,255,255,0.35)"
+                  ? "rgba(255,255,255,0.7)"
                   : "#fff",
               textShadow: isSelected
                 ? `0 0 20px ${project.accentColor}60`
@@ -902,14 +1002,89 @@ function TextNeuralNode({
               transition={{ duration: 1.5, repeat: Infinity }}
             />
           )}
-        </div>
+        </motion.div>
       </motion.button>
     </motion.div>
   );
 }
 
-// Center hub display
+// Center hub display with staggered animations
 function CenterHub({ selectedProject }: { selectedProject: Project | null }) {
+  // Stagger animation variants for content reveal
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.12,
+        delayChildren: 0.1,
+      },
+    },
+    exit: {
+      opacity: 0,
+      scale: 0.9,
+      transition: {
+        staggerChildren: 0.05,
+        staggerDirection: -1,
+        duration: 0.3,
+      },
+    },
+  };
+
+  const iconVariants = {
+    hidden: { opacity: 0, scale: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      scale: 1,
+      y: 0,
+      transition: {
+        type: "spring" as const,
+        stiffness: 400,
+        damping: 15,
+      },
+    },
+    exit: { opacity: 0, scale: 0, y: -20, transition: { duration: 0.2 } },
+  };
+
+  const titleVariants = {
+    hidden: { opacity: 0, y: 30 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        type: "spring" as const,
+        stiffness: 300,
+        damping: 20,
+      },
+    },
+    exit: { opacity: 0, y: -20, transition: { duration: 0.2 } },
+  };
+
+  const descriptionVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.4, ease: "easeOut" as const },
+    },
+    exit: { opacity: 0, transition: { duration: 0.15 } },
+  };
+
+  const actionVariants = {
+    hidden: { opacity: 0, scale: 0.8 },
+    visible: {
+      opacity: 1,
+      scale: 1,
+      transition: {
+        type: "spring" as const,
+        stiffness: 250,
+        damping: 20,
+        delay: 0.1,
+      },
+    },
+    exit: { opacity: 0, scale: 0.8, transition: { duration: 0.15 } },
+  };
+
   return (
     <motion.div
       className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20"
@@ -921,7 +1096,7 @@ function CenterHub({ selectedProject }: { selectedProject: Project | null }) {
             key="brand"
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
+            exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.3 } }}
             className="relative text-center"
           >
             {/* Central core visualization */}
@@ -1030,9 +1205,10 @@ function CenterHub({ selectedProject }: { selectedProject: Project | null }) {
         ) : (
           <motion.div
             key={selectedProject.id}
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
             className="relative p-8 rounded-2xl max-w-md text-center"
             style={{
               background:
@@ -1041,7 +1217,8 @@ function CenterHub({ selectedProject }: { selectedProject: Project | null }) {
               boxShadow: `0 0 60px ${selectedProject.accentColor}10`,
             }}
           >
-            <div className="flex justify-center mb-6">
+            {/* Icon pops in */}
+            <motion.div variants={iconVariants} className="flex justify-center mb-6">
               <motion.div
                 className={`w-16 h-16 rounded-xl bg-gradient-to-br ${selectedProject.gradient} flex items-center justify-center`}
                 animate={{
@@ -1055,21 +1232,28 @@ function CenterHub({ selectedProject }: { selectedProject: Project | null }) {
               >
                 <selectedProject.icon size={32} className="text-white" />
               </motion.div>
-            </div>
+            </motion.div>
 
-            <h2
+            {/* Title slides up */}
+            <motion.h2
+              variants={titleVariants}
               className="text-3xl font-bold mb-3"
               style={{ color: selectedProject.accentColor }}
             >
               {selectedProject.name}
-            </h2>
+            </motion.h2>
 
-            <p className="text-white/45 text-sm leading-relaxed mb-6">
+            {/* Description fades in */}
+            <motion.p
+              variants={descriptionVariants}
+              className="text-white/45 text-sm leading-relaxed mb-6"
+            >
               {selectedProject.description}
-            </p>
+            </motion.p>
 
             {/* Screenshot placeholder */}
-            <div
+            <motion.div
+              variants={descriptionVariants}
               className="w-full h-32 rounded-lg mb-6 flex items-center justify-center"
               style={{
                 background: "rgba(255,255,255,0.02)",
@@ -1077,13 +1261,15 @@ function CenterHub({ selectedProject }: { selectedProject: Project | null }) {
               }}
             >
               <span className="text-white/15 text-xs">Screenshot coming soon</span>
-            </div>
+            </motion.div>
 
             {selectedProject.status === "live" && selectedProject.url ? (
               <motion.a
+                variants={actionVariants}
                 href={selectedProject.url}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-testid="neural-launch-app-btn"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-white font-semibold text-sm"
                 style={{
                   background: `linear-gradient(135deg, ${selectedProject.accentColor} 0%, ${selectedProject.accentColor}99 100%)`,
@@ -1098,7 +1284,7 @@ function CenterHub({ selectedProject }: { selectedProject: Project | null }) {
                 Launch <ExternalLink size={16} />
               </motion.a>
             ) : (
-              <div className="space-y-2">
+              <motion.div variants={actionVariants} className="space-y-2">
                 <div className="flex items-center justify-center gap-3">
                   <div className="flex-1 max-w-[200px] h-1.5 bg-white/5 rounded-full overflow-hidden">
                     <motion.div
@@ -1106,7 +1292,7 @@ function CenterHub({ selectedProject }: { selectedProject: Project | null }) {
                       style={{ background: selectedProject.accentColor }}
                       initial={{ width: 0 }}
                       animate={{ width: `${selectedProject.progress}%` }}
-                      transition={{ duration: 1.2 }}
+                      transition={{ duration: 1.2, delay: 0.4 }}
                     />
                   </div>
                   <span
@@ -1119,7 +1305,7 @@ function CenterHub({ selectedProject }: { selectedProject: Project | null }) {
                 <p className="text-white/20 text-xs uppercase tracking-wider">
                   In Development
                 </p>
-              </div>
+              </motion.div>
             )}
           </motion.div>
         )}
@@ -1138,6 +1324,9 @@ export default function NeuralNetwork({ projects, orbitMode }: NeuralNetworkProp
 
   // Use appropriate node component based on mode
   const NodeComponent = orbitMode === "featured" ? TextNeuralNode : NeuralNode;
+
+  // Track selection state for spotlight effect
+  const hasSelection = selectedProject !== null;
 
   return (
     <div className="relative w-full h-screen bg-[#0a0a12] overflow-hidden">
@@ -1161,6 +1350,7 @@ export default function NeuralNetwork({ projects, orbitMode }: NeuralNetworkProp
             index={index}
             total={projects.length}
             isSelected={selectedProject?.id === project.id}
+            hasSelection={hasSelection}
             onClick={() =>
               setSelectedProject(
                 selectedProject?.id === project.id ? null : project
@@ -1178,9 +1368,10 @@ export default function NeuralNetwork({ projects, orbitMode }: NeuralNetworkProp
       <AnimatePresence>
         {selectedProject && (
           <motion.button
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            data-testid="neural-close-project-btn"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
             onClick={() => setSelectedProject(null)}
             className="absolute top-8 left-1/2 -translate-x-1/2 z-30 p-3 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 transition-all"
           >

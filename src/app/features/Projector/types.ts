@@ -15,11 +15,13 @@ export interface OrbitNodeProps {
   hasSelection: boolean;
   onClick: () => void;
   orbitRadius: number;
+  mousePos: { x: number; y: number };
 }
 
 export interface ProjectedScreenProps {
   selectedProject: Project | null;
   isVisible: boolean;
+  mousePos: { x: number; y: number };
 }
 
 export interface ProjectorBeamProps {

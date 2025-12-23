@@ -15,7 +15,7 @@ import OrbitModeSwitcher, {
 import SocialLinks from "@/components/ui/SocialLinks";
 
 export default function Home() {
-  const [currentConcept, setCurrentConcept] = useState<ConceptType>("nebula");
+  const [currentConcept, setCurrentConcept] = useState<ConceptType>("projector");
   const [orbitMode, setOrbitMode] = useState<OrbitMode>("full");
 
   // Select projects based on orbit mode

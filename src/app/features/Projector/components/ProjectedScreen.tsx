@@ -4,6 +4,7 @@ import { memo } from "react";
 import { motion } from "framer-motion";
 import { ExternalLink } from "lucide-react";
 import { ProjectedScreenProps, SMOOTH_TRANSITION } from "../types";
+import { ScreenshotGrid } from "./ScreenshotGrid";
 
 // Film sprocket decoration
 const FilmSprockets = memo(function FilmSprockets({
@@ -13,22 +14,67 @@ const FilmSprockets = memo(function FilmSprockets({
 }) {
   return (
     <div
-      className={`absolute top-0 bottom-0 w-5 flex flex-col justify-around py-4 ${
-        position === "left" ? "left-0" : "right-0"
-      }`}
+      className={`absolute top-0 bottom-0 w-6 flex flex-col justify-around py-4 ${position === "left" ? "left-0" : "right-0"
+        }`}
       style={{
-        background: "linear-gradient(to bottom, #151515, #0a0a0a, #151515)",
+        background: "linear-gradient(to bottom, #1a1a1a, #0c0c0c, #1a1a1a)",
       }}
     >
+      {/* Film strip texture between sprockets */}
+      <div
+        className="absolute inset-0 opacity-30"
+        style={{
+          backgroundImage: `repeating-linear-gradient(
+            0deg,
+            transparent 0px,
+            rgba(30,30,30,0.5) 2px,
+            transparent 4px
+          )`,
+        }}
+      />
+
+      {/* Metallic sheen animation */}
+      <motion.div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: `linear-gradient(
+            ${position === "left" ? "90deg" : "270deg"},
+            transparent 0%,
+            rgba(255,255,255,0.03) 50%,
+            transparent 100%
+          )`,
+        }}
+        animate={{
+          opacity: [0.3, 0.6, 0.3],
+        }}
+        transition={{
+          duration: 3,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+      />
+
       {Array.from({ length: 16 }, (_, i) => (
         <div
           key={i}
-          className="w-2.5 h-3 mx-auto rounded-sm"
+          className="relative w-3 h-3.5 mx-auto rounded-sm overflow-hidden"
           style={{
-            background: "#050505",
-            boxShadow: "inset 0 1px 2px rgba(255,255,255,0.03)",
+            background: "linear-gradient(135deg, #080808 0%, #050505 50%, #0a0a0a 100%)",
+            boxShadow: `
+              inset 0 1px 2px rgba(255,255,255,0.04),
+              inset 0 -1px 1px rgba(0,0,0,0.8),
+              0 1px 2px rgba(0,0,0,0.5)
+            `,
           }}
-        />
+        >
+          {/* Inner highlight */}
+          <div
+            className="absolute inset-0.5 rounded-sm"
+            style={{
+              background: "linear-gradient(180deg, rgba(255,255,255,0.02) 0%, transparent 50%)",
+            }}
+          />
+        </div>
       ))}
     </div>
   );
@@ -37,10 +83,15 @@ const FilmSprockets = memo(function FilmSprockets({
 export const ProjectedScreen = memo(function ProjectedScreen({
   selectedProject,
   isVisible,
+  mousePos,
 }: ProjectedScreenProps) {
   if (!isVisible || !selectedProject) return null;
 
   const Icon = selectedProject.icon;
+
+  // 2. Interactive 3D Tilt
+  const tiltX = mousePos.y * 5; // Rotate X axis based on Y mouse position
+  const tiltY = mousePos.x * -5; // Rotate Y axis based on X mouse position
 
   return (
     <motion.div
@@ -58,15 +109,38 @@ export const ProjectedScreen = memo(function ProjectedScreen({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.4 }}
     >
+      {/* 5. Ambient Light Cast - Stronger glow behind screen */}
+      <motion.div
+        className="absolute inset-0 -z-10 blur-[100px] opacity-40"
+        style={{
+          background: selectedProject.accentColor,
+        }}
+        animate={{
+          opacity: [0.3, 0.5, 0.3],
+          scale: [0.9, 1.1, 0.9],
+        }}
+        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+      />
+
       <motion.div
         className="relative w-full h-full"
         style={{ transformStyle: "preserve-3d" }}
         initial={{ rotateY: -25, opacity: 0, x: 50 }}
-        animate={{ rotateY: -8, opacity: 1, x: 0 }}
+        animate={{
+          rotateX: tiltX,
+          rotateY: -8 + tiltY,
+          opacity: 1,
+          x: 0
+        }}
         exit={{ rotateY: -25, opacity: 0, x: 50 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
+        transition={{
+          duration: 0.6,
+          ease: "easeOut",
+          rotateX: { type: "spring", stiffness: 50, damping: 20 },
+          rotateY: { type: "spring", stiffness: 50, damping: 20 }
+        }}
       >
-        {/* Screen frame */}
+        {/* Screen frame with 1. Holographic Frame effect */}
         <div
           className="absolute inset-0 rounded-lg"
           style={{
@@ -79,6 +153,24 @@ export const ProjectedScreen = memo(function ProjectedScreen({
             `,
           }}
         >
+          {/* Holographic Border Pulse */}
+          <motion.div
+            className="absolute inset-0 rounded-lg pointer-events-none"
+            style={{
+              border: `2px solid ${selectedProject.accentColor}`,
+              opacity: 0.5,
+            }}
+            animate={{
+              opacity: [0.2, 0.6, 0.2],
+              boxShadow: [
+                `0 0 10px ${selectedProject.accentColor}20`,
+                `0 0 30px ${selectedProject.accentColor}60`,
+                `0 0 10px ${selectedProject.accentColor}20`,
+              ]
+            }}
+            transition={{ duration: 2, repeat: Infinity }}
+          />
+
           <div
             className="relative w-full h-full rounded-md overflow-hidden flex flex-col"
             style={{ background: "#0a0a0a" }}
@@ -87,7 +179,7 @@ export const ProjectedScreen = memo(function ProjectedScreen({
             <FilmSprockets position="right" />
 
             <div className="flex-1 mx-6 flex flex-col">
-              {/* Top bar */}
+              {/* Top bar with 3. Living HUD Metadata */}
               <motion.div
                 className="flex items-center gap-4 py-3 px-4 border-b border-white/5"
                 initial={{ y: -20, opacity: 0 }}
@@ -101,15 +193,18 @@ export const ProjectedScreen = memo(function ProjectedScreen({
                   <Icon size={22} className="text-white" />
                 </div>
 
-                <h2
+                <motion.h2
                   className="text-2xl font-bold flex-shrink-0"
                   style={{
                     color: selectedProject.accentColor,
                     textShadow: `0 0 20px ${selectedProject.accentColor}40`,
                   }}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.4, duration: 0.5 }}
                 >
                   {selectedProject.name}
-                </h2>
+                </motion.h2>
 
                 <div className="w-px h-6 bg-white/10 flex-shrink-0" />
 
@@ -148,7 +243,7 @@ export const ProjectedScreen = memo(function ProjectedScreen({
               >
                 {/* Flicker effect - reduced frequency for performance */}
                 <motion.div
-                  className="absolute inset-0 pointer-events-none"
+                  className="absolute inset-0 pointer-events-none z-10"
                   style={{
                     background: `radial-gradient(ellipse at 30% 50%, ${selectedProject.accentColor}06 0%, transparent 60%)`,
                   }}
@@ -158,7 +253,7 @@ export const ProjectedScreen = memo(function ProjectedScreen({
 
                 {/* Film scratches - optimized */}
                 <motion.div
-                  className="absolute inset-0 pointer-events-none opacity-30"
+                  className="absolute inset-0 pointer-events-none opacity-30 z-10"
                   style={{
                     background: "linear-gradient(90deg, transparent 49.5%, rgba(255,255,255,0.015) 50%, transparent 50.5%)",
                     backgroundSize: "12px 100%",
@@ -168,26 +263,51 @@ export const ProjectedScreen = memo(function ProjectedScreen({
                   transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
                 />
 
-                {/* Placeholder */}
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="text-center">
-                    <div
-                      className="w-20 h-20 mx-auto mb-4 rounded-xl flex items-center justify-center"
-                      style={{
-                        background: `linear-gradient(135deg, ${selectedProject.accentColor}15, ${selectedProject.accentColor}05)`,
-                        border: `1px dashed ${selectedProject.accentColor}30`,
-                      }}
-                    >
-                      <Icon size={36} style={{ color: `${selectedProject.accentColor}50` }} />
-                    </div>
-                    <p className="text-white/20 text-sm">Screenshot Coming Soon</p>
-                    <p className="text-white/10 text-xs mt-1">16:9 Preview Area</p>
-                  </div>
-                </div>
+                {/* 4. Analog Signal Noise - Enhanced scanlines and chromatic aberration */}
+                <motion.div
+                  className="absolute inset-0 pointer-events-none z-10 opacity-[0.06]"
+                  style={{
+                    backgroundImage: `repeating-linear-gradient(
+                      0deg,
+                      transparent,
+                      transparent 2px,
+                      rgba(0,0,0,0.8) 2px,
+                      rgba(0,0,0,0.8) 4px
+                    )`,
+                  }}
+                  animate={{
+                    backgroundPosition: ["0px 0px", "0px 8px"],
+                  }}
+                  transition={{
+                    duration: 0.5,
+                    repeat: Infinity,
+                    ease: "linear",
+                  }}
+                />
+
+                {/* Chromatic Aberration Shift */}
+                <motion.div
+                  className="absolute inset-0 pointer-events-none z-20 mix-blend-screen opacity-30"
+                  animate={{
+                    x: [0, 2, -2, 0],
+                    opacity: [0, 0.2, 0, 0.1, 0]
+                  }}
+                  transition={{
+                    duration: 0.2,
+                    repeat: Infinity,
+                    repeatDelay: 5
+                  }}
+                  style={{
+                    background: `linear-gradient(90deg, ${selectedProject.accentColor} 0%, transparent 100%)`,
+                  }}
+                />
+
+                {/* Screenshot Grid (2xl+) or Single Image (smaller) */}
+                <ScreenshotGrid accentColor={selectedProject.accentColor} />
 
                 {/* Vignette */}
                 <div
-                  className="absolute inset-0 pointer-events-none"
+                  className="absolute inset-0 pointer-events-none z-10"
                   style={{
                     background: "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.4) 100%)",
                   }}

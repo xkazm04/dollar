@@ -41,6 +41,7 @@ export const FilmReelNode = memo(function FilmReelNode({
   hasSelection,
   onClick,
   orbitRadius,
+  mousePos,
 }: OrbitNodeProps) {
   const angle = (index / total) * 360 - 90;
   const Icon = project.icon;
@@ -48,6 +49,10 @@ export const FilmReelNode = memo(function FilmReelNode({
   const isCompleted = project.status === "live";
   const isGrayed = !isCompleted;
   const isDimmed = hasSelection && !isSelected && !isInCenter;
+
+  // Parallax effect calculation
+  const parallaxX = isInCenter ? 0 : mousePos.x * 15;
+  const parallaxY = isInCenter ? 0 : mousePos.y * 15;
 
   // When in center, position at 0,0; otherwise calculate orbit position
   const targetX = isInCenter ? -nodeSize / 2 : Math.cos((angle * Math.PI) / 180) * orbitRadius - nodeSize / 2;
@@ -62,8 +67,8 @@ export const FilmReelNode = memo(function FilmReelNode({
         willChange: "transform, opacity",
       }}
       animate={{
-        x: targetX,
-        y: targetY,
+        x: targetX + parallaxX,
+        y: targetY + parallaxY,
         scale: isInCenter ? 1.3 : isSelected ? 1.15 : 1,
         opacity: isDimmed ? 0.5 : 1,
       }}
@@ -71,13 +76,22 @@ export const FilmReelNode = memo(function FilmReelNode({
     >
       <motion.button
         onClick={onClick}
-        className={`relative flex flex-col items-center justify-center cursor-pointer group ${
-          isSelected || isInCenter ? "z-30" : "z-10"
-        }`}
+        className={`relative flex flex-col items-center justify-center cursor-pointer group ${isSelected || isInCenter ? "z-30" : "z-10"
+          }`}
         style={{ width: nodeSize, height: nodeSize + 24 }}
         whileHover={{ scale: isInCenter ? 1.3 : 1.15 }}
         whileTap={{ scale: 0.95 }}
       >
+        {/* Holographic Cone Effect on Hover */}
+        <motion.div
+          className="absolute bottom-full left-1/2 -translate-x-1/2 w-32 h-40 origin-bottom pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+          style={{
+            background: `conic-gradient(from 180deg at 50% 100%, transparent 0deg, ${project.accentColor}20 20deg, transparent 40deg)`,
+            filter: "blur(8px)",
+            transform: "perspective(100px) rotateX(20deg)",
+          }}
+        />
+
         {/* Film reel outer ring */}
         <motion.div
           className="absolute rounded-full"
@@ -95,6 +109,7 @@ export const FilmReelNode = memo(function FilmReelNode({
             willChange: "transform",
           }}
           animate={isSelected || isInCenter ? { rotate: 360 } : { rotate: 0 }}
+          whileHover={{ rotate: 90, transition: { duration: 0.5, ease: "backOut" } }}
           transition={
             isSelected || isInCenter
               ? { duration: 6, repeat: Infinity, ease: "linear" }
@@ -106,7 +121,7 @@ export const FilmReelNode = memo(function FilmReelNode({
 
         {/* Inner circle with icon */}
         <div
-          className="absolute rounded-full flex items-center justify-center"
+          className="absolute rounded-full flex items-center justify-center overflow-hidden"
           style={{
             width: innerSize,
             height: innerSize,
@@ -121,6 +136,10 @@ export const FilmReelNode = memo(function FilmReelNode({
             opacity: isGrayed && !isSelected && !isInCenter ? 0.55 : 1,
           }}
         >
+          {/* Glitch effect overlay */}
+          <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-20 transition-opacity duration-100"
+            style={{ mixBlendMode: "overlay" }} />
+
           <Icon
             size={30}
             style={{
@@ -179,12 +198,17 @@ export const TextFilmNode = memo(function TextFilmNode({
   hasSelection,
   onClick,
   orbitRadius,
+  mousePos,
 }: OrbitNodeProps) {
   const angle = (index / total) * 360 - 90;
   const { nodeWidth, nodeHeight } = ORBIT_CONFIG.featured;
   const isCompleted = project.status === "live";
   const isGrayed = !isCompleted;
   const isDimmed = hasSelection && !isSelected && !isInCenter;
+
+  // Parallax effect calculation
+  const parallaxX = isInCenter ? 0 : mousePos.x * 12;
+  const parallaxY = isInCenter ? 0 : mousePos.y * 12;
 
   const targetX = isInCenter ? -nodeWidth / 2 : Math.cos((angle * Math.PI) / 180) * orbitRadius - nodeWidth / 2;
   const targetY = isInCenter ? -nodeHeight / 2 : Math.sin((angle * Math.PI) / 180) * orbitRadius - nodeHeight / 2;
@@ -198,8 +222,8 @@ export const TextFilmNode = memo(function TextFilmNode({
         willChange: "transform, opacity",
       }}
       animate={{
-        x: targetX,
-        y: targetY,
+        x: targetX + parallaxX,
+        y: targetY + parallaxY,
         scale: isInCenter ? 1.2 : isSelected ? 1.1 : 1,
         opacity: isDimmed ? 0.5 : 1,
       }}
@@ -212,6 +236,15 @@ export const TextFilmNode = memo(function TextFilmNode({
         whileHover={{ scale: isInCenter ? 1.2 : 1.15 }}
         whileTap={{ scale: 0.95 }}
       >
+        {/* Holographic Glow Effect */}
+        <div
+          className="absolute -inset-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl"
+          style={{
+            background: `radial-gradient(circle at center, ${project.accentColor}20 0%, transparent 70%)`,
+            filter: "blur(10px)",
+          }}
+        />
+
         {/* Film strip container */}
         <div
           className="relative w-full h-full rounded-lg overflow-hidden transition-all duration-200 group-hover:border-white/30"
@@ -287,8 +320,10 @@ export const TextFilmNode = memo(function TextFilmNode({
 // Orbit rings decoration
 export const FilmOrbitRings = memo(function FilmOrbitRings({
   radius,
+  mousePos,
 }: {
   radius: number;
+  mousePos: { x: number; y: number };
 }) {
   return (
     <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
@@ -302,10 +337,18 @@ export const FilmOrbitRings = memo(function FilmOrbitRings({
           border: "1px dashed rgba(255,200,100,0.08)",
           willChange: "transform",
         }}
-        animate={{ rotate: 360 }}
-        transition={{ duration: 90, repeat: Infinity, ease: "linear" }}
+        animate={{
+          rotate: 360,
+          x: mousePos.x * -10,
+          y: mousePos.y * -10,
+        }}
+        transition={{
+          rotate: { duration: 90, repeat: Infinity, ease: "linear" },
+          x: { type: "spring", stiffness: 50, damping: 20 },
+          y: { type: "spring", stiffness: 50, damping: 20 }
+        }}
       />
-      <div
+      <motion.div
         className="absolute rounded-full"
         style={{
           width: radius * 2 - 80,
@@ -313,6 +356,13 @@ export const FilmOrbitRings = memo(function FilmOrbitRings({
           left: -radius + 40,
           top: -radius + 40,
           border: "1px solid rgba(255,200,100,0.04)",
+        }}
+        animate={{
+          x: mousePos.x * -5,
+          y: mousePos.y * -5,
+        }}
+        transition={{
+          type: "spring", stiffness: 40, damping: 20
         }}
       />
     </div>

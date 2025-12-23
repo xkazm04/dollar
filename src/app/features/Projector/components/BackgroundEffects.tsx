@@ -20,8 +20,10 @@ export const FilmGrain = memo(function FilmGrain() {
 // Dust particles - memoized with reduced count for performance
 export const DustParticles = memo(function DustParticles({
   isProjecting,
+  mousePos,
 }: {
   isProjecting: boolean;
+  mousePos: { x: number; y: number };
 }) {
   const particles = useMemo(() => {
     // Reduced particle count for better performance
@@ -52,8 +54,8 @@ export const DustParticles = memo(function DustParticles({
           }}
           initial={{ opacity: 0, x: 0, y: 0 }}
           animate={{
-            x: [0, 150, 350, 500],
-            y: [0, -30, 15, -20],
+            x: [0, 150 + mousePos.x * -50, 350 + mousePos.x * -100, 500],
+            y: [0, -30 + mousePos.y * -50, 15 + mousePos.y * -100, -20],
             opacity: [0, 0.3, 0.25, 0],
           }}
           transition={{
@@ -100,24 +102,38 @@ export const CinemaCurtains = memo(function CinemaCurtains() {
   );
 });
 
-// Ambient glow background
+// Ambient glow background with Dynamic Spotlight
 export const AmbientGlow = memo(function AmbientGlow({
   orbitCenterX,
   hasSelection,
+  mousePos,
 }: {
   orbitCenterX: number;
   hasSelection: boolean;
+  mousePos: { x: number; y: number };
 }) {
   return (
-    <motion.div
-      className="absolute inset-0 pointer-events-none"
-      animate={{
-        background: hasSelection
-          ? `radial-gradient(ellipse at ${orbitCenterX}% 50%, rgba(255,200,100,0.04) 0%, transparent 40%)`
-          : "radial-gradient(ellipse at 50% 50%, rgba(255,200,100,0.03) 0%, transparent 50%)",
-      }}
-      transition={{ duration: 0.6 }}
-      style={{ willChange: "background" }}
-    />
+    <>
+      {/* Base ambient glow */}
+      <motion.div
+        className="absolute inset-0 pointer-events-none"
+        animate={{
+          background: hasSelection
+            ? `radial-gradient(ellipse at ${orbitCenterX}% 50%, rgba(255,200,100,0.04) 0%, transparent 40%)`
+            : "radial-gradient(ellipse at 50% 50%, rgba(255,200,100,0.03) 0%, transparent 50%)",
+        }}
+        transition={{ duration: 0.6 }}
+        style={{ willChange: "background" }}
+      />
+
+      {/* Dynamic Spotlight following mouse */}
+      <motion.div
+        className="absolute inset-0 pointer-events-none mix-blend-screen"
+        animate={{
+          background: `radial-gradient(circle 400px at ${50 + mousePos.x * 20}% ${50 + mousePos.y * 20}%, rgba(255,200,100,0.03), transparent 100%)`
+        }}
+        transition={{ type: "tween", ease: "linear", duration: 0.2 }}
+      />
+    </>
   );
 });

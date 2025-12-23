@@ -1,5 +1,6 @@
 export { FilmGrain, DustParticles, CinemaCurtains, AmbientGlow } from "./BackgroundEffects";
-export { ProjectorBeam } from "./ProjectorBeam";
+export { CinemaCenter } from "./CinemaCenter";
 export { FilmReelNode, TextFilmNode, FilmOrbitRings } from "./OrbitNodes";
 export { ProjectedScreen } from "./ProjectedScreen";
-export { CinemaCenter } from "./CinemaCenter";
+export { ProjectorBeam } from "./ProjectorBeam";
+export { ScreenshotGrid } from "./ScreenshotGrid";

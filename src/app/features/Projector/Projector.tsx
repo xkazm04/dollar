@@ -38,6 +38,20 @@ export default function Projector({ projects, orbitMode }: ProjectorProps) {
   const hasSelection = selectedProject !== null;
   const NodeComponent = orbitMode === "featured" ? TextFilmNode : FilmReelNode;
 
+  // Mouse tracking for parallax and spotlight
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+
+  const handleMouseMove = useCallback((e: React.MouseEvent) => {
+    const { clientX, clientY } = e;
+    const { innerWidth, innerHeight } = window;
+
+    // Normalize coordinates to -1 to 1 range
+    const x = (clientX / innerWidth) * 2 - 1;
+    const y = (clientY / innerHeight) * 2 - 1;
+
+    setMousePos({ x, y });
+  }, []);
+
   // Handle film switching animation sequence
   const handleProjectSelect = useCallback((project: Project) => {
     // If clicking the same project, deselect - return film to orbit
@@ -89,16 +103,19 @@ export default function Projector({ projects, orbitMode }: ProjectorProps) {
   }, [selectedProject]);
 
   return (
-    <div className="relative w-full h-screen bg-[#080808] overflow-hidden">
+    <div
+      className="relative w-full h-screen bg-[#080808] overflow-hidden"
+      onMouseMove={handleMouseMove}
+    >
       {/* Static background elements */}
       <CinemaCurtains />
       <FilmGrain />
 
       {/* Animated background */}
-      <AmbientGlow orbitCenterX={orbitCenterX} hasSelection={hasSelection} />
+      <AmbientGlow orbitCenterX={orbitCenterX} hasSelection={hasSelection} mousePos={mousePos} />
 
       {/* Dust particles - only when projecting */}
-      <DustParticles isProjecting={hasSelection} />
+      <DustParticles isProjecting={hasSelection} mousePos={mousePos} />
 
       {/* Projector light beam */}
       <AnimatePresence>
@@ -122,7 +139,7 @@ export default function Projector({ projects, orbitMode }: ProjectorProps) {
         style={{ willChange: "transform" }}
       >
         {/* Orbit rings */}
-        <FilmOrbitRings radius={orbitRadius} />
+        <FilmOrbitRings radius={orbitRadius} mousePos={mousePos} />
 
         {/* Orbit nodes */}
         <div className="relative z-20">
@@ -147,6 +164,7 @@ export default function Projector({ projects, orbitMode }: ProjectorProps) {
                 hasSelection={hasSelection || switchingState !== "idle"}
                 onClick={() => handleProjectSelect(project)}
                 orbitRadius={orbitRadius}
+                mousePos={mousePos}
               />
             );
           })}
@@ -161,6 +179,7 @@ export default function Projector({ projects, orbitMode }: ProjectorProps) {
         <ProjectedScreen
           selectedProject={selectedProject}
           isVisible={hasSelection}
+          mousePos={mousePos}
         />
       </AnimatePresence>
     </div>

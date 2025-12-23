@@ -40,8 +40,8 @@ export const projects: Project[] = [
   },
   {
     id: "fa",
-    name: "FA",
-    shortName: "Invoice",
+    name: "Bill Pilot",
+    shortName: "Bill Pilot",
     description:
       "Invoice management reimagined. Create, track, and automate your billing with smart categorization and financial insights powered by AI.",
     icon: FileText,
@@ -64,32 +64,32 @@ export const projects: Project[] = [
   },
   {
     id: "nexus",
-    name: "Nexus",
-    shortName: "NX",
+    name: "Time Pulse",
+    shortName: "Time Pulse",
     description:
-      "Universal API gateway for AI models. Connect to any LLM with a single interface, automatic fallbacks, and intelligent load balancing.",
+      "Personal timetracking and productivity dashboard for remote workers. Visualize your workday with personalized insights, focus metrics, and wellness recommendations.",
     icon: Zap,
     status: "development",
-    progress: 28,
+    progress: 52,
     gradient: "from-cyan-500 to-blue-600",
     accentColor: "#06b6d4",
   },
   {
     id: "sentinel",
-    name: "Sentinel",
-    shortName: "SN",
+    name: "Aidio Gen",
+    shortName: "Aidio Gen",
     description:
-      "AI-powered security monitoring for your applications. Real-time threat detection, anomaly analysis, and automated incident response.",
+      "Create and manage your music sets with an intuitive interface. Mix, organize, and share your custom playlists and audio compositions with collaborative features.",
     icon: Shield,
     status: "development",
-    progress: 15,
+    progress: 38,
     gradient: "from-red-500 to-rose-600",
     accentColor: "#ef4444",
   },
   {
     id: "simple-crm",
-    name: "Simple CRM",
-    shortName: "CRM",
+    name: "Aj Kju",
+    shortName: "Aj Kju",
     description:
       "CRM tailored for freelancers and small businesses with built-in time tracking and client management.",
     icon: Users,
@@ -100,8 +100,8 @@ export const projects: Project[] = [
   },
   {
     id: "pdf-toolkit",
-    name: "PDF Toolkit",
-    shortName: "PDF",
+    name: "Paper Craft",
+    shortName: "Paper Craft",
     description:
       "Lightweight PDF toolkit for merging, splitting, compressing, and annotating documents programmatically.",
     icon: FileText,
@@ -112,8 +112,8 @@ export const projects: Project[] = [
   },
   {
     id: "newsletter",
-    name: "Mailwave",
-    shortName: "Mail",
+    name: "Postmaniac",
+    shortName: "Postmaniac",
     description:
       "Email newsletter and campaign sender with templates, analytics, and scheduling for small teams.",
     icon: Mail,
@@ -124,8 +124,8 @@ export const projects: Project[] = [
   },
   {
     id: "social-scheduler",
-    name: "Scheduler",
-    shortName: "Sched",
+    name: "Mouse of Cards",
+    shortName: "MOC",
     description:
       "Schedule and publish posts across social platforms, preview feeds, and track engagement in one place.",
     icon: Calendar,
@@ -136,8 +136,8 @@ export const projects: Project[] = [
   },
   {
     id: "appointments",
-    name: "Appointments",
-    shortName: "Cal",
+    name: "Meat Me",
+    shortName: "Meat Me",
     description:
       "Online appointment scheduling with availability management, reminders, and booking workflows.",
     icon: CalendarCheck,
@@ -151,8 +151,8 @@ export const projects: Project[] = [
 // Featured 5 projects for compact orbit view
 export const featuredProjects: Project[] = [
   projects[0], // Vibeman
-  projects[1], // FA
+  projects[1], // InvoiceFlow
   projects[2], // Hyper
-  projects[5], // Canvas
-  projects[7], // GOAT
+  projects[3], // RemoteHub
+  projects[4], // SoundForge
 ];

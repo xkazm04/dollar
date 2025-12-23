@@ -42,6 +42,7 @@ export const FilmReelNode = memo(function FilmReelNode({
   onClick,
   orbitRadius,
   mousePos,
+  onHover,
 }: OrbitNodeProps) {
   const angle = (index / total) * 360 - 90;
   const Icon = project.icon;
@@ -76,6 +77,8 @@ export const FilmReelNode = memo(function FilmReelNode({
     >
       <motion.button
         onClick={onClick}
+        onMouseEnter={() => onHover?.(true)}
+        onMouseLeave={() => onHover?.(false)}
         className={`relative flex flex-col items-center justify-center cursor-pointer group ${isSelected || isInCenter ? "z-30" : "z-10"
           }`}
         style={{ width: nodeSize, height: nodeSize + 24 }}
@@ -199,6 +202,7 @@ export const TextFilmNode = memo(function TextFilmNode({
   onClick,
   orbitRadius,
   mousePos,
+  onHover,
 }: OrbitNodeProps) {
   const angle = (index / total) * 360 - 90;
   const { nodeWidth, nodeHeight } = ORBIT_CONFIG.featured;
@@ -231,6 +235,8 @@ export const TextFilmNode = memo(function TextFilmNode({
     >
       <motion.button
         onClick={onClick}
+        onMouseEnter={() => onHover?.(true)}
+        onMouseLeave={() => onHover?.(false)}
         className={`relative cursor-pointer group ${isSelected || isInCenter ? "z-30" : "z-10"}`}
         style={{ width: nodeWidth, height: nodeHeight }}
         whileHover={{ scale: isInCenter ? 1.2 : 1.15 }}

@@ -16,6 +16,7 @@ export interface OrbitNodeProps {
   onClick: () => void;
   orbitRadius: number;
   mousePos: { x: number; y: number };
+  onHover?: (isHovered: boolean) => void;
 }
 
 export interface ProjectedScreenProps {

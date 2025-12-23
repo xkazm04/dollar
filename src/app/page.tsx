@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { projects, featuredProjects } from "@/data/projects";
-import NebulaOrbit from "@/components/concepts/NebulaOrbit";
+import { Nebula } from "@/app/features/Nebula";
 import NeuralNetwork from "@/components/concepts/NeuralNetwork";
 import Projector from "@/app/features/Projector";
 import ConceptSwitcher, {
@@ -37,7 +37,7 @@ export default function Home() {
             transition={{ duration: 0.5 }}
             className="absolute inset-0"
           >
-            <NebulaOrbit projects={activeProjects} orbitMode={orbitMode} />
+            <Nebula projects={activeProjects} orbitMode={orbitMode} />
           </motion.div>
         )}
 

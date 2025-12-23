@@ -2,9 +2,142 @@
 
 import { memo } from "react";
 import { motion } from "framer-motion";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Sparkles, ArrowRight } from "lucide-react";
 import { ProjectedScreenProps, SMOOTH_TRANSITION } from "../types";
 import { ScreenshotGrid } from "./ScreenshotGrid";
+import {
+  techStackInfo,
+  categoryInfo,
+  getRelatedProjects,
+  TechStack,
+} from "@/data/projects";
+
+// Tech stack badge component
+const TechStackBadge = memo(function TechStackBadge({
+  tech,
+  index,
+  accentColor,
+}: {
+  tech: TechStack;
+  index: number;
+  accentColor: string;
+}) {
+  const info = techStackInfo[tech];
+
+  return (
+    <motion.div
+      className="flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium"
+      style={{
+        background: `${info.color}20`,
+        border: `1px solid ${info.color}40`,
+        color: "#fff",
+      }}
+      initial={{ opacity: 0, scale: 0.8, y: 10 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ delay: 0.6 + index * 0.08, duration: 0.3 }}
+      whileHover={{
+        scale: 1.1,
+        boxShadow: `0 0 15px ${info.color}50`,
+      }}
+    >
+      <div
+        className="w-2 h-2 rounded-full"
+        style={{ background: info.color }}
+      />
+      {info.label}
+    </motion.div>
+  );
+});
+
+// Feature highlight component with staggered animation
+const FeatureHighlight = memo(function FeatureHighlight({
+  feature,
+  index,
+  accentColor,
+}: {
+  feature: { label: string; description: string };
+  index: number;
+  accentColor: string;
+}) {
+  return (
+    <motion.div
+      className="flex items-start gap-3 group"
+      initial={{ opacity: 0, x: -20 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ delay: 0.8 + index * 0.15, duration: 0.4 }}
+    >
+      {/* Animated bullet */}
+      <motion.div
+        className="relative mt-1 flex-shrink-0"
+        animate={{
+          scale: [1, 1.2, 1],
+        }}
+        transition={{
+          duration: 2,
+          repeat: Infinity,
+          delay: index * 0.3,
+        }}
+      >
+        <Sparkles
+          size={14}
+          style={{ color: accentColor }}
+          className="relative z-10"
+        />
+        <motion.div
+          className="absolute inset-0 rounded-full blur-sm"
+          style={{ background: accentColor }}
+          animate={{ opacity: [0.3, 0.6, 0.3] }}
+          transition={{ duration: 2, repeat: Infinity, delay: index * 0.3 }}
+        />
+      </motion.div>
+
+      <div className="flex-1 min-w-0">
+        <span
+          className="font-semibold text-sm block"
+          style={{ color: accentColor }}
+        >
+          {feature.label}
+        </span>
+        <span className="text-white/50 text-xs">{feature.description}</span>
+      </div>
+    </motion.div>
+  );
+});
+
+// Related project pill
+const RelatedProjectPill = memo(function RelatedProjectPill({
+  project,
+  index,
+  onClick,
+}: {
+  project: { id: string; name: string; accentColor: string; shortName: string };
+  index: number;
+  onClick?: () => void;
+}) {
+  return (
+    <motion.button
+      className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium transition-all"
+      style={{
+        background: `${project.accentColor}15`,
+        border: `1px solid ${project.accentColor}30`,
+        color: project.accentColor,
+      }}
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ delay: 1.2 + index * 0.1, duration: 0.3 }}
+      whileHover={{
+        scale: 1.05,
+        background: `${project.accentColor}30`,
+        boxShadow: `0 0 20px ${project.accentColor}30`,
+      }}
+      whileTap={{ scale: 0.95 }}
+      onClick={onClick}
+    >
+      {project.shortName}
+      <ArrowRight size={12} />
+    </motion.button>
+  );
+});
 
 // Film sprocket decoration
 const FilmSprockets = memo(function FilmSprockets({
@@ -193,41 +326,80 @@ export const ProjectedScreen = memo(function ProjectedScreen({
                   <Icon size={22} className="text-white" />
                 </div>
 
-                <motion.h2
-                  className="text-2xl font-bold flex-shrink-0"
-                  style={{
-                    color: selectedProject.accentColor,
-                    textShadow: `0 0 20px ${selectedProject.accentColor}40`,
-                  }}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.4, duration: 0.5 }}
-                >
-                  {selectedProject.name}
-                </motion.h2>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-3">
+                    <motion.h2
+                      className="text-2xl font-bold"
+                      style={{
+                        color: selectedProject.accentColor,
+                        textShadow: `0 0 20px ${selectedProject.accentColor}40`,
+                      }}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.4, duration: 0.5 }}
+                    >
+                      {selectedProject.name}
+                    </motion.h2>
 
-                <div className="w-px h-6 bg-white/10 flex-shrink-0" />
+                    {/* Category badge */}
+                    <motion.span
+                      className="px-2 py-0.5 rounded text-[10px] font-medium uppercase tracking-wider"
+                      style={{
+                        background: `${categoryInfo[selectedProject.category].color}20`,
+                        color: categoryInfo[selectedProject.category].color,
+                        border: `1px solid ${categoryInfo[selectedProject.category].color}30`,
+                      }}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: 0.5 }}
+                    >
+                      {categoryInfo[selectedProject.category].label}
+                    </motion.span>
 
-                <p className="text-white/40 text-sm flex-1 line-clamp-2 leading-tight">
-                  {selectedProject.description}
-                </p>
-
-                {selectedProject.status === "live" ? (
-                  <div className="flex items-center gap-2 flex-shrink-0">
-                    <motion.div
-                      className="w-2 h-2 rounded-full bg-green-500"
-                      animate={{ scale: [1, 1.3, 1], opacity: [1, 0.7, 1] }}
-                      transition={{ duration: 1.5, repeat: Infinity }}
-                    />
-                    <span className="text-green-400 text-xs font-medium uppercase tracking-wider">
-                      Live
-                    </span>
+                    {selectedProject.status === "live" ? (
+                      <div className="flex items-center gap-1.5 ml-auto">
+                        <motion.div
+                          className="w-2 h-2 rounded-full bg-green-500"
+                          animate={{ scale: [1, 1.3, 1], opacity: [1, 0.7, 1] }}
+                          transition={{ duration: 1.5, repeat: Infinity }}
+                        />
+                        <span className="text-green-400 text-xs font-medium uppercase tracking-wider">
+                          Live
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="text-white/30 text-xs font-medium uppercase tracking-wider ml-auto">
+                        In Production
+                      </span>
+                    )}
                   </div>
-                ) : (
-                  <span className="text-white/30 text-xs font-medium uppercase tracking-wider flex-shrink-0">
-                    In Production
-                  </span>
-                )}
+
+                  <p className="text-white/40 text-sm line-clamp-1 leading-tight mt-1">
+                    {selectedProject.description}
+                  </p>
+                </div>
+              </motion.div>
+
+              {/* Tech Stack Row */}
+              <motion.div
+                className="flex items-center gap-2 px-4 py-2 border-b border-white/5 overflow-x-auto scrollbar-hide"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.5 }}
+              >
+                <span className="text-white/30 text-[10px] uppercase tracking-wider flex-shrink-0">
+                  Built with
+                </span>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {selectedProject.techStack.map((tech, index) => (
+                    <TechStackBadge
+                      key={tech}
+                      tech={tech}
+                      index={index}
+                      accentColor={selectedProject.accentColor}
+                    />
+                  ))}
+                </div>
               </motion.div>
 
               {/* Screenshot area */}
@@ -312,6 +484,53 @@ export const ProjectedScreen = memo(function ProjectedScreen({
                     background: "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.4) 100%)",
                   }}
                 />
+              </motion.div>
+
+              {/* Features Section */}
+              <motion.div
+                className="px-4 py-3 border-t border-white/5"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.6 }}
+              >
+                <div className="flex items-start gap-6">
+                  {/* Key Features */}
+                  <div className="flex-1">
+                    <span className="text-white/30 text-[10px] uppercase tracking-wider block mb-2">
+                      Key Features
+                    </span>
+                    <div className="space-y-2">
+                      {selectedProject.features.map((feature, index) => (
+                        <FeatureHighlight
+                          key={feature.label}
+                          feature={feature}
+                          index={index}
+                          accentColor={selectedProject.accentColor}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Related Projects */}
+                  {getRelatedProjects(selectedProject.id).length > 0 && (
+                    <div className="w-48 flex-shrink-0">
+                      <span className="text-white/30 text-[10px] uppercase tracking-wider block mb-2">
+                        Related Projects
+                      </span>
+                      <div className="flex flex-wrap gap-2">
+                        {getRelatedProjects(selectedProject.id).map(
+                          (related, index) => (
+                            <RelatedProjectPill
+                              key={related.id}
+                              project={related}
+                              index={index}
+                            />
+                          )
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
               </motion.div>
 
               {/* Bottom bar */}

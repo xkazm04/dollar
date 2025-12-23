@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Linkedin } from "lucide-react";
+import { Linkedin, Route } from "lucide-react";
+import Link from "next/link";
 
 // X (Twitter) icon - custom since lucide uses old Twitter bird
 function XIcon({ size = 20 }: { size?: number }) {
@@ -38,11 +39,40 @@ const links = [
 export default function SocialLinks() {
   return (
     <motion.div
-      className="fixed top-6 right-6 z-50 flex items-center gap-3"
-      initial={{ opacity: 0, x: 20 }}
+      className="fixed top-6 left-6 z-50 flex items-center gap-3"
+      initial={{ opacity: 0, x: -20 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ delay: 0.5 }}
     >
+      {/* Roadmap link */}
+      <Link href="/roadmap">
+        <motion.div
+          className="relative p-2.5 rounded-lg text-white/40 hover:text-white transition-colors duration-300 group cursor-pointer"
+          style={{
+            background: "rgba(255,255,255,0.03)",
+            border: "1px solid rgba(255,255,255,0.08)",
+          }}
+          whileHover={{
+            scale: 1.1,
+            backgroundColor: "rgba(255,255,255,0.08)",
+          }}
+          whileTap={{ scale: 0.95 }}
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6 }}
+          aria-label="Roadmap"
+        >
+          <Route size={18} />
+          <motion.div
+            className="absolute inset-0 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+            style={{
+              background: "radial-gradient(circle at center, #f5920020, transparent)",
+            }}
+          />
+        </motion.div>
+      </Link>
+
+      {/* Social links */}
       {links.map((link, index) => {
         const Icon = link.icon;
         return (
@@ -63,7 +93,7 @@ export default function SocialLinks() {
             whileTap={{ scale: 0.95 }}
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6 + index * 0.1 }}
+            transition={{ delay: 0.7 + index * 0.1 }}
             aria-label={link.label}
           >
             <Icon size={18} />

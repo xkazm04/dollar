@@ -3,7 +3,8 @@
     "allow": [
       "Bash(npm install:*)",
       "Bash(npm run build:*)",
-      "Bash(git clean:*)"
+      "Bash(git clean:*)",
+      "Bash(tree /F \"C:\\\\Users\\\\kazim\\\\dac\\\\dollar\\\\src\" -L 4)"
     ],
     "deny": [],
     "ask": []

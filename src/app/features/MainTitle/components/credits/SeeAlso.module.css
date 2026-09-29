@@ -1,0 +1,39 @@
+.see {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.see button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  font-family: var(--f-cond);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: calc(var(--k, 1) * clamp(15px, 0.9vw + 0.5vh, 18px));
+  padding: 0.38em 0.8em 0.34em 0.5em;
+  background: var(--ink);
+  color: var(--field);
+  clip-path: polygon(0 3%, 100% 0, 98% 100%, 1% 96%);
+  transition: transform 0.15s;
+}
+
+.see button:hover {
+  transform: translateY(-2px) rotate(-1deg);
+}
+
+.see button i {
+  width: 0.9em;
+  height: 0.9em;
+  background: var(--c);
+  display: inline-block;
+  clip-path: polygon(8% 0, 100% 10%, 92% 100%, 0 88%);
+  outline: 2px solid var(--field);
+}
+
+:global([data-motion="reduced"]) .see button {
+  transition: none;
+}

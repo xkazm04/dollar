@@ -1,0 +1,134 @@
+/* Bottom chrome: key hints, prev/next reel, All/Featured toggle. */
+
+.bot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  height: 58px;
+  padding: 0 calc(max(20px, calc(var(--cw, 60px) + 14px)) / var(--u, 1));
+  /* above 1920x1080 the chrome grows with the rest of the composition */
+  zoom: var(--u, 1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: none;
+  transition: opacity 0.8s 0.1s;
+}
+.bot > * {
+  pointer-events: auto;
+}
+.intro {
+  opacity: 0;
+}
+.intro > * {
+  pointer-events: none;
+}
+
+.hint {
+  font: 500 11px/1.4 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cream-4);
+  white-space: nowrap;
+}
+.hint kbd {
+  font: inherit;
+  padding: 2px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  color: var(--cream-3);
+  margin: 0 1px;
+}
+.hintHidden {
+  visibility: hidden;
+}
+
+.reelnav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.reelnav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: rgba(10, 7, 5, 0.75);
+  border: 1px solid rgba(233, 185, 92, 0.28);
+  font: 500 11px/1 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cream-2);
+  transition:
+    border-color 0.2s,
+    color 0.2s,
+    transform 0.25s var(--ease);
+}
+.reelnav button:hover,
+.reelnav button:focus-visible {
+  border-color: var(--gold);
+  color: #fff;
+  transform: translateY(-2px);
+  outline: none;
+}
+.reelnav svg {
+  width: 14px;
+  height: 14px;
+}
+
+.seg {
+  margin-left: auto;
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(10, 7, 5, 0.78);
+  border: 1px solid rgba(233, 185, 92, 0.28);
+}
+.seg button {
+  padding: 9px 14px;
+  border-radius: 999px;
+  font: 500 11px/1 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cream-3);
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--gold);
+  color: #1a1108;
+}
+.seg button:not([aria-pressed="true"]):hover,
+.seg button:not([aria-pressed="true"]):focus-visible {
+  color: #fff;
+  outline: none;
+}
+.seg button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+@media (max-height: 700px) and (min-width: 861px) {
+  .hint {
+    display: none;
+  }
+}
+@media (max-width: 860px), (max-height: 539px) {
+  .bot {
+    height: auto;
+    padding: 8px 12px 12px;
+    background: linear-gradient(transparent, #050403 60%);
+  }
+  .hint,
+  .reelnav {
+    display: none;
+  }
+  .hideCompact {
+    display: none;
+  }
+}

@@ -1,0 +1,155 @@
+/* The Projection Booth: warm black, oxblood velvet, brass, projector light.
+   Stage, hall and film artefacts. Component styles live next to their components. */
+
+.stage {
+  --void: #050403;
+  --cream: #f5ecd7;
+  --cream-2: #d6cab0;
+  --cream-3: #b3a88e;
+  --cream-4: #90856b;
+  --gold: #e9b95c;
+  --gold-2: #b98a2e;
+  --gold-3: #6f4d13;
+  --velvet: #7c1219;
+  --ok: #4ade80;
+  --font-display: var(--cin-font-display), "Oswald", Impact, "Arial Narrow Bold", "Arial Narrow", sans-serif;
+  --font-serif: var(--cin-font-serif), "Bodoni MT", Didot, "Times New Roman", Georgia, serif;
+  --font-body: var(--cin-font-body), "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: var(--cin-font-mono), "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --acc: #e9b95c;
+  --glow: rgba(233, 185, 92, 0.3);
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--void);
+  color: var(--cream);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Tailwind's preflight already resets buttons (font, colour, background, border, padding);
+   only the pointer is added, so the shell's view tabs keep their own utility spacing. */
+.stage :where(button) {
+  cursor: pointer;
+}
+.stage ::selection {
+  background: rgba(233, 185, 92, 0.35);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- hall (everything behind the curtains) ---------- */
+.hall {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.hallBg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(52% 50% at 50% 47%, rgba(255, 176, 92, 0.105), rgba(255, 176, 92, 0) 72%),
+    radial-gradient(90% 50% at 50% 112%, rgba(120, 26, 18, 0.34), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255, 235, 200, 0.014) 0 2px, transparent 2px 54px),
+    linear-gradient(#0b0807, #050403 62%, #080504);
+}
+.hallBg::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22%;
+  background: linear-gradient(transparent, rgba(255, 150, 70, 0.045));
+}
+.fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+.curtains {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 8;
+  pointer-events: none;
+}
+
+/* ---------- film artefacts ---------- */
+.grain {
+  position: absolute;
+  inset: -6%;
+  z-index: 12;
+  pointer-events: none;
+  opacity: 0.11;
+  background-image: var(--grain);
+  background-size: 200px 200px;
+  animation: grain 0.6s steps(1) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  16% { transform: translate(-3%, 2%); }
+  33% { transform: translate(2%, -3%); }
+  50% { transform: translate(-2%, -2%); }
+  66% { transform: translate(3%, 3%); }
+  83% { transform: translate(-1%, 3%); }
+}
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+  background: radial-gradient(ellipse 78% 72% at 50% 50%, transparent 58%, rgba(0, 0, 0, 0.55) 100%);
+}
+.scratch {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  overflow: hidden;
+}
+.scratch i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 244, 220, 0.11);
+  opacity: 0;
+}
+
+/* ---------- compact (phones / very small windows) ---------- */
+@media (max-width: 860px), (max-height: 539px) {
+  .fx {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage *,
+  .stage *::before,
+  .stage *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .grain,
+  .scratch {
+    display: none;
+  }
+}

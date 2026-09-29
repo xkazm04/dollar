@@ -1,0 +1,74 @@
+/* Scene frame: two columns between the header strip and the timeline (art left, credits right). */
+
+.sceneBox {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--top);
+  bottom: var(--bot);
+  padding: 0 var(--padx);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  column-gap: clamp(24px, 4vw, 80px);
+  align-items: stretch;
+}
+
+.motifCell {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.titleCell {
+  justify-content: flex-start;
+}
+
+/* With a production still, the motif shrinks to the top-left and the still overlaps it. */
+.hasStill .motifArt {
+  position: absolute;
+  left: -2%;
+  top: -2%;
+  width: 78%;
+  height: 78%;
+}
+
+:global([data-motion="reduced"]) .sceneBox[data-stage] {
+  animation: sceneFade 0.32s ease-out both;
+}
+
+@keyframes sceneFade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Phones: one scrolling column, art on top. */
+@media (max-width: 700px) {
+  .sceneBox {
+    display: block;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-bottom: 28px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .motifCell {
+    height: 34vh;
+    margin-bottom: 14px;
+  }
+
+  .motifCell.hasStill {
+    height: auto;
+    display: block;
+  }
+
+  .hasStill .motifArt {
+    position: relative;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 30vh;
+  }
+}

@@ -1,0 +1,131 @@
+/* Chrome shared across the view: buttons, state dot, chips, swatches. */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--hair2);
+  border-radius: 2px;
+  font: 600 12.5px/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--bone);
+  background: rgba(7, 7, 8, 0.6);
+  transition:
+    background 0.18s,
+    color 0.18s,
+    border-color 0.18s,
+    transform 0.18s var(--ease);
+}
+.btn:hover {
+  border-color: var(--bone);
+  transform: translateY(-1px);
+}
+.btn.primary {
+  background: var(--sig);
+  color: var(--sig-ink);
+  border-color: var(--sig);
+}
+.btn.primary:hover {
+  background: #e6ff7a;
+  border-color: #e6ff7a;
+}
+.btn svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+
+/* Recording / state dot: a pulse while playing, pause bars when paused, a square when held. */
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sig);
+  box-shadow: 0 0 8px var(--sig);
+}
+[data-mode="pause"] .dot {
+  border-radius: 0;
+  height: 9px;
+  width: 3px;
+  background: var(--bone2);
+  border-left: 0;
+  box-shadow: 4px 0 0 var(--bone2);
+  margin-right: 4px;
+}
+[data-mode="hold"] .dot {
+  border-radius: 0;
+  background: var(--sig);
+  box-shadow: none;
+  width: 8px;
+  height: 8px;
+}
+[data-mode="play"] .dot {
+  animation: recp 1.6s ease-in-out infinite;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--hair2);
+  border-radius: 2px;
+  font: 600 11px/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bone);
+  white-space: nowrap;
+}
+.chip .sw {
+  width: 9px;
+  height: 9px;
+  border-radius: 1px;
+  flex: none;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.chip.live {
+  background: var(--sig);
+  border-color: var(--sig);
+  color: var(--sig-ink);
+}
+.chip.live::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: recp 1.2s infinite;
+}
+.chip.prod {
+  border-color: var(--hair2);
+  color: var(--bone2);
+}
+.chip.feat {
+  color: var(--sig);
+  border-color: rgba(214, 255, 58, 0.4);
+}
+
+.sw {
+  display: inline-block;
+}
+
+@keyframes recp {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (max-width: 760px) {
+  .cardBtn {
+    height: 32px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+}

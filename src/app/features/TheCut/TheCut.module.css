@@ -1,0 +1,197 @@
+/* The Cut - editing-room portfolio. Bone + near-black, one signal colour for chrome.
+   Root tokens, shell grid and the intro assembly choreography. Component styles live next to their components;
+   cross-component state is carried by data attributes on the root: data-mode, data-intro, data-phone-held. */
+
+.root {
+  --ink: #070708;
+  --ink2: #0d0d10;
+  --ink3: #15151a;
+  --ink4: #1d1d23;
+  --bone: #ece6d8;
+  --bone2: #cbc5b6;
+  --mute: #9a968a;
+  --dim: #6f6c63;
+  --hair: rgba(236, 230, 216, 0.13);
+  --hair2: rgba(236, 230, 216, 0.26);
+  --sig: #d6ff3a;
+  --sig-ink: #10140a;
+  --sig-a: rgba(214, 255, 58, 0.16);
+  --disp: var(--cut-font-display), Bahnschrift, "DIN Condensed", "Arial Narrow", Impact, Arial, sans-serif;
+  --body: var(--cut-font-body), "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: var(--cut-font-mono), "Cascadia Mono", "SF Mono", ui-monospace, Consolas, monospace;
+  --gut: 16px;
+  --mw: 1200px;
+  --mh: 502px;
+  --hw: 122px;
+  --rh: 16px;
+  --ah: 32px;
+  --lh: 22px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--ink);
+  color: var(--bone);
+  font-family: var(--body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  color-scheme: dark;
+}
+
+:where(.root) *,
+:where(.root) *::before,
+:where(.root) *::after {
+  box-sizing: border-box;
+}
+
+:where(.root) button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(.root) a {
+  color: inherit;
+}
+
+:where(.root) :focus {
+  outline: none;
+}
+
+:where(.root) :focus-visible {
+  outline: 2px solid var(--sig);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.skiplink {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  z-index: 99;
+  background: var(--sig);
+  color: var(--sig-ink);
+  padding: 8px 12px;
+  font: 600 13px var(--mono);
+}
+
+.skiplink:focus {
+  left: 8px;
+  top: 8px;
+}
+
+/* ---------- shell ---------- */
+.app {
+  height: 100%;
+  min-height: 640px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  row-gap: 6px;
+  padding: 0 var(--gut) 8px;
+  position: relative;
+}
+
+/* ---------- intro assembly: the editor's chrome builds itself around the main title ---------- */
+.root[data-intro="1"] [data-part="top"] {
+  animation: fadeUp 0.9s 1.5s var(--ease) both;
+}
+.root[data-intro="1"] [data-part="transport"] {
+  animation: fadeUp 0.9s 2.05s var(--ease) both;
+}
+.root[data-intro="1"] [data-part="heads"],
+.root[data-intro="1"] [data-part="ruler"],
+.root[data-intro="1"] [data-part="arcs"] {
+  animation: fadeIn 0.9s 2.3s both;
+}
+.root[data-intro="1"] [data-part="clip"] {
+  animation: clipIn 0.7s calc(2.35s + var(--k) * 0.07s) var(--ease) both;
+}
+.root[data-intro="1"] [data-part="lane"] {
+  animation: fadeIn 0.6s 2.2s both;
+}
+.root[data-intro="1"] [data-part="playhead"] {
+  animation: fadeIn 0.4s 3.1s both;
+}
+.root[data-intro="1"] [data-part="cutlist"] {
+  animation: fadeUp 0.9s 2.6s var(--ease) both;
+}
+.root[data-intro="1"] [data-part="cut"] {
+  animation: fadeIn 0.5s calc(2.7s + var(--k) * 0.05s) both;
+}
+
+@keyframes clipIn {
+  from {
+    opacity: 0;
+    transform: translateX(-26px) scaleX(0.6);
+    transform-origin: left;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- large screens: more room, more type ---------- */
+@media (min-width: 1500px) and (min-height: 900px) {
+  .root {
+    --rh: 20px;
+    --ah: 44px;
+    --lh: 30px;
+    --hw: 150px;
+    --gut: 22px;
+  }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before,
+  .root *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.12s !important;
+  }
+}
+
+/* ---------- phone ---------- */
+@media (max-width: 760px) {
+  .root {
+    --gut: 12px;
+    --hw: 0px;
+  }
+  .root[data-phone-held="1"] {
+    overflow: hidden;
+  }
+  .app {
+    height: auto;
+    min-height: 100%;
+    grid-template-rows: auto auto auto auto auto;
+    row-gap: 10px;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+}

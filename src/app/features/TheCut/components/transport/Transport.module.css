@@ -1,0 +1,144 @@
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 34px;
+  min-width: 0;
+}
+.btns {
+  display: flex;
+  gap: 2px;
+}
+.ib {
+  width: 34px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 2px;
+  color: var(--bone2);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.ib svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.ib:hover {
+  background: var(--ink4);
+  color: var(--bone);
+}
+.play {
+  background: var(--bone);
+  color: var(--ink);
+  width: 40px;
+}
+.play:hover {
+  background: var(--sig);
+  color: var(--sig-ink);
+}
+.tc {
+  font: 500 15px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  white-space: nowrap;
+}
+.tc b {
+  font-weight: 600;
+  color: var(--bone);
+}
+.tc .tot {
+  font-size: 12px;
+  color: var(--dim);
+}
+.state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 11.5px/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0 10px;
+  height: 26px;
+  border: 1px solid var(--hair2);
+  border-radius: 2px;
+  white-space: nowrap;
+}
+[data-mode="hold"] .state {
+  background: var(--sig);
+  color: var(--sig-ink);
+  border-color: var(--sig);
+}
+[data-mode="hold"] .state .stateDot {
+  background: var(--sig-ink);
+  box-shadow: none;
+}
+.where {
+  font: 500 12.5px/1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bone2);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.where b {
+  color: var(--bone);
+  font-weight: 600;
+}
+.right {
+  display: flex;
+  gap: 8px;
+}
+[data-mode="play"] .resume {
+  visibility: hidden;
+}
+
+@media (min-width: 1500px) and (min-height: 900px) {
+  .tc {
+    font-size: 17px;
+  }
+  .where,
+  .state {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 1040px) {
+  .whereCat {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .transport {
+    flex-wrap: wrap;
+    height: auto;
+    gap: 8px 10px;
+  }
+  .tc .tot,
+  .state {
+    display: none;
+  }
+  .where {
+    flex: 1 1 100%;
+    order: 5;
+    white-space: normal;
+    font-size: 11.5px;
+  }
+  .right {
+    margin-left: auto;
+  }
+  [data-mode="play"] .resume {
+    display: none;
+  }
+}

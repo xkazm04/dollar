@@ -1,0 +1,279 @@
+/* A chrome film reel. The film wound on it is the app's progress, visible through the flange holes. */
+
+.reel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  outline: none;
+  cursor: pointer;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+.reel::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--rs) / -2 * 1.06);
+  top: calc(var(--rs) / 2 * 0.82);
+  width: calc(var(--rs) * 1.06);
+  height: calc(var(--rs) * 0.2);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.7), transparent 70%);
+  pointer-events: none;
+}
+.hidden {
+  pointer-events: none;
+}
+
+.disc {
+  position: absolute;
+  display: block;
+  left: calc(var(--rs) / -2);
+  top: calc(var(--rs) / -2);
+  width: var(--rs);
+  height: var(--rs);
+  border-radius: 50%;
+}
+.inner {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 50%;
+  transition: transform 0.4s var(--ease), filter 0.5s;
+}
+.reel:hover .inner,
+.hot .inner {
+  transform: scale(1.09);
+}
+.glow {
+  position: absolute;
+  inset: -34%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--acc) 62%, transparent),
+    color-mix(in srgb, var(--acc) 16%, transparent) 55%,
+    transparent 100%
+  );
+}
+.reel:hover .glow,
+.hot .glow {
+  opacity: 0.85;
+}
+.on .glow {
+  opacity: 1;
+}
+.body {
+  position: absolute;
+  inset: 0;
+  display: block;
+  will-change: transform;
+}
+.body svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    conic-gradient(
+      from 205deg,
+      rgba(255, 255, 255, 0) 0 6%,
+      rgba(255, 245, 225, 0.38) 10%,
+      rgba(255, 255, 255, 0) 16% 54%,
+      rgba(255, 240, 215, 0.22) 60%,
+      rgba(255, 255, 255, 0) 67%
+    ),
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.22), transparent 42%);
+}
+.hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34%;
+  height: 34%;
+  margin: -17% 0 0 -17%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 34% 28%, #3a332a, #0d0b09 72%);
+  box-shadow:
+    0 0 0 2px rgba(233, 185, 92, 0.55),
+    0 0 0 4px rgba(0, 0, 0, 0.55),
+    inset 0 0 12px rgba(0, 0, 0, 0.8);
+  color: var(--cream);
+}
+.hub svg {
+  width: 62%;
+  height: 62%;
+  color: var(--acc);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--acc) 70%, transparent));
+}
+.hubLogo {
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 0 4px rgba(0, 0, 0, 0.55),
+    inset 0 0 12px rgba(0, 0, 0, 0.8);
+}
+.hubLogo img {
+  width: 74%;
+  height: 74%;
+  object-fit: contain;
+}
+.live {
+  position: absolute;
+  right: 2%;
+  top: 2%;
+  width: 20%;
+  height: 20%;
+  min-width: 12px;
+  min-height: 12px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow:
+    0 0 0 2px #06210f,
+    0 0 12px 3px rgba(74, 222, 128, 0.8);
+  animation: livepulse 1.8s ease-in-out infinite;
+}
+.star {
+  position: absolute;
+  left: 0;
+  top: 4%;
+  color: var(--gold);
+  font-size: calc(var(--rs) * 0.17);
+  line-height: 1;
+  text-shadow: 0 0 8px rgba(233, 185, 92, 0.8);
+  pointer-events: none;
+}
+@keyframes livepulse {
+  50% {
+    box-shadow:
+      0 0 0 2px #06210f,
+      0 0 20px 7px rgba(74, 222, 128, 0.55);
+  }
+}
+.reel:focus-visible .inner {
+  outline: 2px solid var(--gold);
+  outline-offset: 5px;
+}
+
+.tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  text-transform: uppercase;
+  transition: opacity 0.4s, color 0.3s;
+}
+.tagName {
+  display: block;
+  font: 600 calc(12px * var(--u, 1)) / 1.15 var(--font-body);
+  letter-spacing: 0.06em;
+  color: var(--cream-2);
+  text-shadow:
+    0 1px 6px #000,
+    0 0 12px #000;
+}
+.tagMeta {
+  display: block;
+  font: 500 calc(10px * var(--u, 1)) / 1.5 var(--font-mono);
+  letter-spacing: 0.08em;
+  color: var(--cream-3);
+  font-style: normal;
+  text-shadow: 0 1px 6px #000;
+}
+.tagMeta b {
+  color: var(--gold);
+  font-weight: 500;
+}
+.reel:hover .tagName,
+.hot .tagName,
+.on .tagName {
+  color: #fff;
+}
+.dim .inner {
+  filter: saturate(0.5) brightness(0.66);
+}
+.dim .tag {
+  opacity: 0.78;
+}
+.rel .inner {
+  filter: none;
+}
+.rel .tag {
+  opacity: 1;
+}
+
+/* ---------- compact: the orbit becomes a two-column list of reel cards ---------- */
+@media (max-width: 860px), (max-height: 539px) {
+  .reel {
+    position: relative;
+    width: auto;
+    height: auto;
+    transform: none !important;
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 10px;
+    align-items: center;
+    padding: 10px;
+    border-radius: 14px;
+    background: rgba(20, 14, 10, 0.8);
+    border: 1px solid rgba(233, 185, 92, 0.2);
+    z-index: auto !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    text-align: left;
+  }
+  .reel::before,
+  .glow {
+    display: none;
+  }
+  .hidden {
+    display: none;
+  }
+  .disc {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 56px;
+    height: 56px;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .star {
+    font-size: 11px;
+  }
+  .tag {
+    position: relative;
+    left: auto;
+    top: auto;
+    text-align: left;
+    transform: none !important;
+    opacity: 1 !important;
+    min-width: 0;
+    white-space: normal;
+  }
+  .tagName {
+    white-space: normal;
+    overflow-wrap: break-word;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+  .reel:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+  .reel:focus-visible .inner {
+    outline: none;
+  }
+}

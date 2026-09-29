@@ -1,0 +1,220 @@
+/* Program monitor: canvas stage, film grain, vignette, HUD, skip + title-card actions. */
+
+.mwrap {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.monitor {
+  position: relative;
+  width: var(--mw);
+  height: var(--mh);
+  flex: none;
+  background: #000;
+  overflow: hidden;
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 1px var(--hair),
+    0 24px 70px rgba(0, 0, 0, 0.7);
+  isolation: isolate;
+  cursor: pointer;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  will-change: transform;
+}
+
+.grain {
+  position: absolute;
+  left: -50%;
+  top: -50%;
+  width: 200%;
+  height: 200%;
+  background-size: 200px;
+  opacity: 0.085;
+  pointer-events: none;
+  animation: grainy 0.8s steps(1) infinite;
+  z-index: 2;
+}
+@keyframes grainy {
+  0% { transform: translate(0, 0); }
+  12% { transform: translate(-4%, -7%); }
+  25% { transform: translate(-9%, 3%); }
+  37% { transform: translate(5%, -9%); }
+  50% { transform: translate(-6%, 8%); }
+  62% { transform: translate(9%, 4%); }
+  75% { transform: translate(2%, -5%); }
+  87% { transform: translate(-7%, -2%); }
+}
+
+.vig {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    radial-gradient(ellipse 80% 90% at 50% 50%, transparent 58%, rgba(0, 0, 0, 0.5) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 16%, transparent 84%, rgba(0, 0, 0, 0.35));
+}
+
+.hud {
+  position: absolute;
+  z-index: 6;
+  font: 500 11.5px/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bone);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+.hudTl {
+  left: 18px;
+  top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.hudTr {
+  right: 18px;
+  top: 14px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+}
+.hudState {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 9px 5px 8px;
+  background: rgba(7, 7, 8, 0.72);
+  border: 1px solid var(--hair2);
+  border-radius: 2px;
+  width: max-content;
+}
+.hudArt {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: rgba(236, 230, 216, 0.78);
+  background: rgba(7, 7, 8, 0.5);
+  padding: 3px 7px;
+  width: max-content;
+  border-radius: 2px;
+}
+.hudNote {
+  left: 18px;
+  bottom: 12px;
+  font-size: 10.5px;
+  color: var(--sig);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.hudNote.on {
+  opacity: 1;
+}
+
+.skip {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 12px;
+  background: rgba(7, 7, 8, 0.78);
+  border: 1px solid var(--bone2);
+  border-radius: 2px;
+  font: 600 12px/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bone);
+  animation: fadeIn 0.5s 0.25s both;
+}
+.skip kbd {
+  font: 500 10px var(--mono);
+  color: var(--mute);
+}
+.skip:hover {
+  background: var(--sig);
+  color: var(--sig-ink);
+  border-color: var(--sig);
+}
+.skip:hover kbd {
+  color: var(--sig-ink);
+}
+
+.cardActions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--mh) * 0.09);
+  z-index: 6;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  animation: fadeUp 0.6s 0.3s var(--ease) both;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain {
+    animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .mwrap {
+    display: block;
+  }
+  .monitor {
+    width: 100%;
+    height: var(--mh);
+  }
+  .monitor[data-hold="1"] {
+    z-index: 70;
+  }
+  .hudTl {
+    left: 10px;
+    top: 9px;
+  }
+  .hudState {
+    padding: 4px 7px;
+    font-size: 10px;
+  }
+  .hudArt {
+    display: none;
+  }
+  .hudTr {
+    right: 10px;
+    top: 10px;
+    font-size: 10.5px;
+  }
+  .skip {
+    right: 8px;
+    bottom: 8px;
+    height: 28px;
+    font-size: 10.5px;
+  }
+  .skip kbd {
+    display: none;
+  }
+  .cardActions {
+    bottom: 10px;
+    gap: 8px;
+  }
+}

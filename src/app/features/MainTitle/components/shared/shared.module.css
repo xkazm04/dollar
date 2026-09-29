@@ -1,0 +1,82 @@
+/* Small building blocks used across scenes and chrome. */
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Entrance: rise 16px and fade, staggered by --d. */
+.rise {
+  animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--d, 0.3s);
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+
+/* Paper "weave": the whole layer shivers on steps, like a sheet on a rostrum camera. */
+.weave {
+  animation: weave 2.6s steps(1, end) infinite;
+  will-change: transform;
+}
+
+@keyframes weave {
+  0% { transform: translate(0, 0); }
+  12% { transform: translate(0.6px, -0.4px); }
+  25% { transform: translate(-0.3px, 0.5px); }
+  37% { transform: translate(0.4px, 0.7px); }
+  50% { transform: translate(-0.6px, -0.2px); }
+  62% { transform: translate(0.2px, -0.7px); }
+  75% { transform: translate(-0.5px, 0.4px); }
+  87% { transform: translate(0.5px, 0.1px); }
+}
+
+/* Section label with a hairline running off to the right. */
+.lbl {
+  font-family: var(--f-cond);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  font-size: calc(var(--k, 1) * clamp(11.5px, 1.4vh, 13.5px));
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  margin-bottom: calc(var(--k, 1) * clamp(6px, 1vh, 10px));
+  opacity: 0.86;
+}
+
+.lbl::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: currentColor;
+  opacity: 0.35;
+  max-width: 220px;
+}
+
+@keyframes fadeOnly {
+  from {
+    opacity: 0;
+  }
+}
+
+:global([data-motion="reduced"]) .weave {
+  animation: none;
+}
+
+:global([data-motion="reduced"]) .rise {
+  animation: fadeOnly 0.5s ease both;
+  animation-delay: 0.05s;
+}
+
+:global([data-settled]) .rise {
+  animation: none;
+}

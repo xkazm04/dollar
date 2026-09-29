@@ -1,0 +1,67 @@
+.paper {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  background-size: 256px 256px;
+}
+
+.grainWrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Oversized noise tile jumped around on steps: reads as live film grain at almost no cost. */
+.grain {
+  position: absolute;
+  inset: -96px;
+  background-size: 192px 192px;
+  mix-blend-mode: overlay;
+  opacity: 0.26;
+  animation: grain 0.6s steps(1, end) infinite;
+  will-change: transform;
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  16% { transform: translate(-37px, 21px); }
+  33% { transform: translate(23px, -44px); }
+  50% { transform: translate(-61px, -13px); }
+  66% { transform: translate(47px, 33px); }
+  83% { transform: translate(-11px, 59px); }
+}
+
+.flicker {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  animation: flick 3.3s steps(1, end) infinite;
+}
+
+@keyframes flick {
+  0% { opacity: 0; }
+  9% { opacity: 0.03; }
+  11% { opacity: 0; }
+  40% { opacity: 0.015; }
+  43% { opacity: 0; }
+  71% { opacity: 0.035; }
+  72% { opacity: 0.008; }
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 95% at 42% 42%, rgba(0, 0, 0, 0) 58%, rgba(20, 10, 0, 0.34) 100%);
+  mix-blend-mode: multiply;
+}
+
+:global([data-motion="reduced"]) .grain,
+:global([data-motion="reduced"]) .flicker {
+  animation: none;
+}

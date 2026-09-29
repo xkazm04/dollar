@@ -17,20 +17,39 @@
 ```
 src/
 ├── app/
-│   ├── page.tsx          # Main page with concept/orbit mode switching
+│   ├── page.tsx          # Reads ?view= and mounts LandingShell
 │   ├── layout.tsx        # Root layout with metadata
-│   └── globals.css       # Global styles and Tailwind config
+│   ├── globals.css       # Global styles and Tailwind config
+│   └── features/
+│       ├── Cinema/       # Default view: projection booth (fused contest winner A/1 + B/1)
+│       ├── MainTitle/    # Alternative view: cut-paper title sequence (contest A/3)
+│       ├── TheCut/       # Alternative view: trailer + NLE timeline (contest B/3)
+│       └── Nebula/       # Legacy theme, no longer mounted
 ├── components/
-│   ├── concepts/
-│   │   ├── NebulaOrbit.tsx    # Cosmic space theme
-│   │   └── NeuralNetwork.tsx  # AI/Blueprint theme
-│   └── ui/
-│       ├── ConceptSwitcher.tsx    # Theme toggle (Nebula/Neural)
-│       ├── OrbitModeSwitcher.tsx  # Orbit mode toggle (All/Featured)
-│       └── SocialLinks.tsx        # LinkedIn & X icons
+│   ├── landing/
+│   │   ├── LandingShell.tsx  # Mounts one view, keeps ?view= in the URL
+│   │   ├── ViewTabs.tsx      # Header tab switch, themed per view via --tabs-* CSS variables
+│   │   └── views.ts          # View ids, LandingViewProps, social links
+│   ├── concepts/NeuralNetwork.tsx  # Legacy theme, no longer mounted
+│   └── ui/                         # Legacy switchers/social links, no longer mounted
 └── data/
-    └── projects.ts        # Project data (10 apps + 5 featured)
+    └── projects.ts        # Project data (10 apps + 5 featured) - the single source for every view
 ```
+
+## Landing views (current)
+
+The landing page has three switchable views (`?view=cinema|title|cut`). Each owns its whole
+screen, including its header, where it renders the `tabs` prop it receives from the shell.
+Each view keeps its code inside its own feature folder: CSS Modules, `next/font` in `fonts.ts`,
+imperative animation in hooks that clean up on unmount (the shell unmounts a view on switch),
+and intros that play once per session. Never name a file `layout`, `page`, `route`, `loading`,
+`error`, `template` or `not-found` under `src/app/`, because the App Router reads them as route files.
+
+The views came from a design contest (`.contest/`, git-ignored). The owner's bar for this page:
+visually dominant, nested layers, custom illustrative elements, soft motion, and a composition
+that holds from 1280x800 to 2560x1440.
+
+The sections below describe the legacy Nebula / Neural themes.
 
 ## Design Concepts
 

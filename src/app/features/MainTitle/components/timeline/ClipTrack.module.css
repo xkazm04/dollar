@@ -1,0 +1,112 @@
+.track {
+  display: flex;
+  gap: 3px;
+  min-height: 0;
+  list-style: none;
+}
+
+.item {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+}
+
+/* The title card is a slightly shorter clip. */
+.titleItem {
+  flex-grow: 0.8;
+}
+
+.clip {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: var(--c);
+  color: var(--ci);
+  text-align: left;
+  padding: 5px 7px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  clip-path: polygon(0 2%, 100% 0, 100% 100%, 0 98%);
+  transition: transform 0.15s, filter 0.15s;
+}
+
+.clip:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.08);
+}
+
+.clip[aria-current="true"] {
+  box-shadow: inset 0 0 0 3px var(--W), inset 0 0 0 5px var(--K);
+  transform: translateY(-3px);
+}
+
+.cn {
+  font-family: var(--f-cond);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 13px;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs {
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.lv {
+  background: var(--K);
+  color: var(--marker);
+  padding: 0 4px;
+  letter-spacing: 0.06em;
+}
+
+/* Progress along the clip's bottom edge, with a tick at the cut point. */
+.cp {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  background: currentColor;
+  opacity: 0.75;
+}
+
+.cp::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -2px;
+  width: 2px;
+  height: 8px;
+  background: currentColor;
+}
+
+.star {
+  position: absolute;
+  right: 5px;
+  top: 4px;
+  font-size: 11px;
+  line-height: 1;
+}
+
+:global([data-motion="reduced"]) .clip {
+  transition: none;
+}
+
+@media (max-width: 700px) {
+  .clip {
+    padding: 4px 6px 7px;
+  }
+}

@@ -1,0 +1,17 @@
+.l {
+  display: inline-block;
+  animation: lin var(--l-dur, 0.62s) cubic-bezier(0.2, 1.45, 0.35, 1) both;
+  animation-delay: calc(var(--i) * var(--l-step, 42ms) + var(--l-offset, 160ms));
+}
+
+@keyframes lin {
+  from {
+    transform: translateY(var(--ty)) rotate(var(--tr));
+    opacity: 0;
+  }
+}
+
+:global([data-motion="reduced"]) .l,
+:global([data-settled]) .l {
+  animation: none;
+}

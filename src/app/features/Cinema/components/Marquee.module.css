@@ -1,0 +1,301 @@
+/* The gold bulb marquee at the centre of the lobby. Hovering a reel flips its letters to that app. */
+
+.marquee {
+  position: absolute;
+  z-index: 4;
+  left: var(--mq-x, 50%);
+  top: var(--mq-y, 50%);
+  width: var(--mq-w, 440px);
+  height: calc(var(--mq-w, 440px) * 0.43);
+  transform: translate(-50%, -50%);
+  transition:
+    opacity 0.6s,
+    transform 0.9s var(--ease),
+    visibility 0s;
+  text-align: center;
+}
+.off {
+  opacity: 0;
+  transform: translate(-50%, -62%) scale(0.94);
+  visibility: hidden;
+  transition:
+    opacity 0.5s,
+    transform 0.8s var(--ease),
+    visibility 0s 0.8s;
+  pointer-events: none;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.frame {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: linear-gradient(#110b08, #0a0705);
+  border: 1px solid rgba(233, 185, 92, 0.4);
+  box-shadow:
+    0 0 0 5px #0a0705,
+    0 0 0 6px rgba(233, 185, 92, 0.28),
+    0 0 70px -6px rgba(255, 170, 70, 0.3),
+    0 30px 70px rgba(0, 0, 0, 0.7),
+    inset 0 0 60px rgba(255, 150, 60, 0.07);
+}
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(233, 185, 92, 0.18);
+  border-radius: 5px;
+}
+.bulb {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(circle at 40% 35%, #fffbe6 0 22%, #ffd070 52%, #a76a12 100%);
+  box-shadow:
+    0 0 9px 2px rgba(255, 190, 80, 0.75),
+    0 0 22px 6px rgba(255, 150, 40, 0.28);
+}
+.lit .bulb {
+  opacity: 1;
+  animation: chase 1.5s steps(1) infinite;
+  animation-delay: calc(var(--k) * -0.1s);
+}
+.calm .bulb {
+  animation: none;
+  opacity: 1;
+}
+@keyframes chase {
+  0%, 66% { opacity: 1; }
+  67%, 100% { opacity: 0.32; }
+}
+
+.inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6% 4%;
+}
+.inner > * {
+  flex: none;
+}
+.title {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 0.82;
+  text-transform: uppercase;
+  color: #fff4d8;
+  opacity: 0;
+}
+.lit .title {
+  opacity: 1;
+  animation: ignite 1.2s steps(1) both;
+}
+.calm .title {
+  animation: none;
+  opacity: 1;
+}
+.l1 {
+  display: flex;
+  white-space: nowrap;
+  font-size: calc(var(--mq-w, 440px) * 0.25);
+  letter-spacing: 0.012em;
+  perspective: 400px;
+  filter: drop-shadow(0 0 14px rgba(255, 170, 60, 0.55)) drop-shadow(0 2px 0 #6b3d05);
+}
+.letter {
+  display: inline-block;
+  min-width: 0.22em;
+  transform-origin: 50% 60%;
+  background: linear-gradient(#fffaf0 8%, #ffe2a2 45%, #f0a93c 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.flip {
+  animation: flip 0.42s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+  animation-delay: calc(var(--i) * 24ms);
+}
+@keyframes flip {
+  0% { transform: rotateX(-92deg); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+.l2 {
+  display: block;
+  margin-top: calc(var(--mq-w, 440px) * 0.014);
+  font-size: calc(var(--mq-w, 440px) * 0.088);
+  letter-spacing: 0.6em;
+  padding-left: 0.6em;
+  white-space: nowrap;
+  color: #ffe9b8;
+  text-shadow: 0 0 16px rgba(255, 170, 60, 0.6);
+}
+@keyframes ignite {
+  0% { opacity: 0; }
+  8% { opacity: 0.9; }
+  12% { opacity: 0.1; }
+  19% { opacity: 1; }
+  24% { opacity: 0.2; }
+  30% { opacity: 1; }
+  41% { opacity: 0.55; }
+  46%, 100% { opacity: 1; }
+}
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: calc(var(--mq-w, 440px) * 0.026) 0 calc(var(--mq-w, 440px) * 0.016);
+  width: 62%;
+}
+.rule::before,
+.rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(233, 185, 92, 0.75));
+}
+.rule::after {
+  transform: scaleX(-1);
+}
+.rule i {
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: var(--gold);
+  box-shadow: 0 0 10px rgba(233, 185, 92, 0.8);
+}
+.tag {
+  margin: 0;
+  max-width: 92%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 500 calc(var(--mq-w, 440px) * 0.022 + 2.4px) / 1.2 var(--font-body);
+  letter-spacing: 0.2em;
+  padding-left: 0.2em;
+  text-transform: uppercase;
+  color: var(--cream-2);
+  white-space: nowrap;
+}
+
+.ticker {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 22px);
+  transform: translateX(-50%);
+  zoom: var(--u, 1);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(10, 7, 5, 0.82);
+  border: 1px solid rgba(233, 185, 92, 0.3);
+  font: 500 11px/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cream-2);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  transition:
+    border-color 0.3s,
+    color 0.3s;
+  max-width: 92vw;
+}
+.ticker b {
+  font-weight: 500;
+  color: var(--gold);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 10px 2px rgba(74, 222, 128, 0.7);
+  animation: livepulse 1.8s ease-in-out infinite;
+  flex: none;
+}
+@keyframes livepulse {
+  50% { box-shadow: 0 0 4px 1px rgba(74, 222, 128, 0.4); }
+}
+.ticker a {
+  text-decoration: none;
+  border-bottom: 1px solid rgba(233, 185, 92, 0.5);
+  color: #fff;
+}
+.ticker a:hover,
+.ticker a:focus-visible {
+  border-color: var(--gold);
+  color: var(--gold);
+  outline: none;
+}
+.hint {
+  border-color: var(--acc);
+}
+.hint .dot {
+  background: var(--acc);
+  box-shadow: 0 0 10px 2px var(--acc);
+}
+.cta {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 66px);
+  transform: translateX(-50%);
+  zoom: var(--u, 1);
+  white-space: nowrap;
+  font: 500 10.5px/1 var(--font-mono);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-shadow: 0 0 12px rgba(233, 185, 92, 0.6);
+  animation: cta 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes cta {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.95; }
+}
+
+@media (max-width: 860px), (max-height: 539px) {
+  .marquee {
+    position: relative;
+    order: -1;
+    flex: none;
+    left: auto;
+    top: auto;
+    transform: none;
+    margin: 6px auto 72px;
+  }
+  .off {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+  }
+  .cta {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bulb,
+  .lit .bulb {
+    opacity: 1;
+  }
+  .title {
+    opacity: 1;
+  }
+}

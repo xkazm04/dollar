@@ -1,0 +1,282 @@
+.top {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 20px;
+  height: 42px;
+  z-index: 30;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.rec {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--sig);
+  box-shadow:
+    0 0 0 3px var(--sig-a),
+    0 0 12px var(--sig);
+  animation: recp 2.4s ease-in-out infinite;
+}
+@keyframes recp {
+  50% {
+    opacity: 0.35;
+  }
+}
+.brandName {
+  font: 700 19px/1 var(--disp);
+  letter-spacing: 0.14em;
+}
+.brandTag {
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mute);
+  padding-left: 10px;
+  border-left: 1px solid var(--hair2);
+}
+
+.crumbs {
+  min-width: 0;
+}
+.crumbs ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  font: 500 12px/1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.crumbs li {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.crumbs li + li::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-top: 1.5px solid var(--dim);
+  border-right: 1.5px solid var(--dim);
+  transform: rotate(45deg);
+  margin: 0 12px 0 8px;
+  flex: none;
+}
+.crumb {
+  color: var(--mute);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crumbButton:hover {
+  color: var(--bone);
+}
+.crumb.cur {
+  color: var(--bone);
+}
+.crumb .sw {
+  width: 9px;
+  height: 9px;
+  border-radius: 1px;
+  flex: none;
+}
+
+/* The shell's view tabs, themed as native header buttons: squared, mono, uppercase. */
+.tabs {
+  display: flex;
+  align-items: center;
+  --tabs-font: var(--mono);
+  --tabs-size: 11px;
+  --tabs-tracking: 0.14em;
+  --tabs-transform: uppercase;
+  --tabs-fg: var(--mute);
+  --tabs-fg-active: var(--ink);
+  --tabs-bg: transparent;
+  --tabs-bg-active: var(--bone);
+  --tabs-border: var(--hair2);
+  --tabs-radius: 2px;
+}
+.tabs [role="tablist"] {
+  height: 28px;
+  padding: 2px;
+}
+.tabs [role="tab"] {
+  height: 22px;
+  padding: 0 9px;
+  line-height: 1;
+  font-weight: 500;
+  white-space: nowrap;
+  /* Tailwind's preflight resets button text-transform; re-apply the themed value. */
+  text-transform: var(--tabs-transform);
+}
+.tabs [role="tab"][aria-selected="false"]:hover {
+  color: var(--bone) !important;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tbtn {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--hair2);
+  border-radius: 2px;
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.14em;
+  color: var(--mute);
+}
+.tbtn b {
+  font-weight: 700;
+  color: var(--bone);
+}
+.tbtn:hover {
+  border-color: var(--bone2);
+  color: var(--bone);
+}
+.tbtn[aria-pressed="true"] b,
+.tbtn[aria-expanded="true"] b {
+  color: var(--sig);
+}
+
+.socials {
+  display: flex;
+  gap: 8px;
+  margin-left: 6px;
+}
+.socials a {
+  width: 30px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--hair2);
+  border-radius: 2px;
+  color: var(--bone);
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.socials a:hover {
+  background: var(--sig);
+  color: var(--sig-ink);
+  border-color: var(--sig);
+}
+.socials svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
+.keys {
+  position: absolute;
+  right: 0;
+  top: 46px;
+  width: min(420px, 100%);
+  background: var(--ink3);
+  border: 1px solid var(--hair2);
+  border-radius: 3px;
+  padding: 14px 16px;
+  font: 400 13px/1.9 var(--mono);
+  color: var(--bone2);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+}
+.keys[hidden] {
+  display: none;
+}
+.keys dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 16px;
+  margin: 0;
+}
+.keys dt {
+  color: var(--sig);
+  white-space: nowrap;
+}
+.keys dd {
+  margin: 0;
+}
+.keys h3 {
+  margin: 0 0 4px;
+  font: 700 12px/1 var(--mono);
+  letter-spacing: 0.16em;
+  color: var(--mute);
+}
+
+@media (min-width: 1500px) and (min-height: 900px) {
+  .brandName {
+    font-size: 22px;
+  }
+}
+
+/* The view tabs take header room the prototype did not need: the tagline yields first. */
+@media (max-width: 1400px) {
+  .brandTag {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rec {
+    animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .top {
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    height: auto;
+    padding-top: 10px;
+  }
+  .brandName {
+    font-size: 17px;
+  }
+  .crumbs {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+  .tabs {
+    grid-column: 1 / -1;
+    order: 4;
+  }
+  .tbtn span {
+    display: none;
+  }
+  .tools {
+    gap: 6px;
+  }
+  .soundBtn {
+    display: none;
+  }
+  .keys {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: 12px;
+    width: auto;
+    z-index: 80;
+  }
+}

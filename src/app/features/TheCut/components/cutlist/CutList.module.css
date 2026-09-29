@@ -1,0 +1,213 @@
+/* Cut list (EDL): one cell per scene with number, name, category, status and render bar. */
+
+.cutlist {
+  display: grid;
+  grid-template-columns: var(--hw) minmax(0, 1fr);
+  align-items: stretch;
+  min-height: 0;
+}
+.head {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  font: 700 11px/1 var(--mono);
+  letter-spacing: 0.16em;
+  color: var(--bone);
+}
+.head small {
+  font: 500 9px/1 var(--mono);
+  letter-spacing: 0.12em;
+  color: var(--dim);
+}
+.cuts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--n, 10), minmax(0, 1fr));
+  gap: 4px;
+}
+.cut {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto auto;
+  column-gap: 6px;
+  row-gap: 2px;
+  align-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 48px;
+  padding: 5px 8px 8px;
+  text-align: left;
+  background: var(--ink2);
+  border: 1px solid var(--hair);
+  border-left: 2px solid var(--c);
+  border-radius: 2px;
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    transform 0.18s var(--ease),
+    opacity 0.25s;
+  overflow: hidden;
+  --c: #888;
+}
+.cn {
+  font: 600 10px/1.1 var(--mono);
+  color: var(--mute);
+  letter-spacing: 0.06em;
+}
+.cst {
+  font: 700 10px/1.1 var(--mono);
+  color: var(--bone);
+  letter-spacing: 0.06em;
+  text-align: right;
+  justify-self: end;
+}
+.cst.lv {
+  color: var(--sig);
+}
+.cname {
+  grid-column: 1 / -1;
+  font: 700 15px/1.05 var(--disp);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  /* The fitted font size is measured synchronously; never let the reduced-motion rule animate it. */
+  transition-property: none;
+}
+.ccat {
+  grid-column: 1 / -1;
+  font: 500 9.5px/1.1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: repeating-linear-gradient(135deg, rgba(236, 230, 216, 0.28) 0 1px, transparent 1px 4px);
+}
+.cbar i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--p) * 1%);
+  background: var(--c);
+}
+.cut:hover,
+.cut.isHover {
+  background: var(--ink3);
+  border-color: var(--hair2);
+  border-left-color: var(--c);
+  transform: translateY(-2px);
+}
+.cut.isCur {
+  background: var(--ink3);
+  border-color: var(--bone2);
+  border-left-color: var(--c);
+}
+.cut.isCur .cn {
+  color: var(--bone);
+}
+.cut.isLink {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, var(--ink2));
+}
+.cut.isHeld,
+.cut.isHeld.isLink {
+  background: var(--sig);
+  color: var(--sig-ink);
+  border-color: var(--sig);
+}
+.cut.isHeld .cn,
+.cut.isHeld .cst,
+.cut.isHeld .cst.lv,
+.cut.isHeld .ccat {
+  color: var(--sig-ink);
+}
+.cutlist.hasDim .cut:not(.isCur):not(.isHeld):not(.isLink):not(.isHover) {
+  opacity: 0.62;
+}
+
+@media (min-width: 1500px) and (min-height: 900px) {
+  .cut {
+    min-height: 60px;
+    padding: 8px 12px 10px;
+  }
+  .cname {
+    font-size: 19px;
+  }
+  .cn,
+  .cst {
+    font-size: 12px;
+  }
+  .ccat {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .cname {
+    font-size: 13.5px;
+  }
+  .ccat {
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 760px) {
+  .cutlist {
+    display: block;
+  }
+  .head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .cuts {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .cut {
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto auto;
+    min-height: 58px;
+    padding: 9px 12px 12px;
+    align-items: center;
+    row-gap: 3px;
+    column-gap: 10px;
+  }
+  .cn {
+    grid-row: 1 / 3;
+    font-size: 14px;
+  }
+  .cname {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 20px;
+  }
+  .ccat {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 11px;
+  }
+  .cst {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    font-size: 13px;
+  }
+}

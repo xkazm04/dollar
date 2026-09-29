@@ -1,0 +1,89 @@
+/* Root of the Main Title view: design tokens, scoped resets and the frame geometry. */
+
+/* The web fonts' latin subsets have no arrows (U+2190-21FF). Without these faces the browser would
+   use next/font's metric-adjusted Arial fallback, which draws them far wider than the prototype. */
+@font-face {
+  font-family: "MT Mono Arrows";
+  src: local("Consolas"), local("Menlo"), local("Courier New");
+  unicode-range: U+2190-21FF;
+}
+
+@font-face {
+  font-family: "MT Condensed Arrows";
+  src: local("Arial Narrow"), local("Roboto Condensed"), local("Segoe UI");
+  unicode-range: U+2190-21FF;
+}
+
+.root {
+  --K: #15120e;
+  --W: #f6eedb;
+  --marker: #ffd54a;
+  --f-disp: var(--mt-font-display), Impact, "Haettenschweiler", "Arial Narrow Bold", "Franklin Gothic Heavy", sans-serif;
+  --f-cond: "MT Condensed Arrows", var(--mt-font-condensed), "Arial Narrow", "Roboto Condensed", "Segoe UI", sans-serif;
+  --f-body: var(--mt-font-body), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "MT Mono Arrows", var(--mt-font-mono), Consolas, "Courier New", monospace;
+  /* Frame: header strip, timeline height, safe area above the timeline, side gutter. */
+  --top: 76px;
+  --tlh: clamp(132px, 17vh, 172px);
+  --bot: calc(var(--tlh) + 18px);
+  --padx: clamp(20px, 4vw, 76px);
+  /* Scene grade (overridden per scene on the stage). */
+  --field: #f2b632;
+  --ink: #15120e;
+  --deep: #c2451e;
+  --hi: #f6eedb;
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0c0a08;
+  color: var(--K);
+  font-family: var(--f-body);
+  /* The prototype sets type on browser-default line height, not Tailwind's 1.5. */
+  line-height: normal;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  isolation: isolate;
+}
+
+/* Zero-specificity resets, so any component class overrides them. */
+:where(.root) :where(p, h1, h2, ol, ul, dl, dd, dt, figure) {
+  margin: 0;
+  padding: 0;
+}
+
+/* Button reset for the view's own controls (the shell's tabs keep their utility styling). */
+:where(.root) :where(button:not([role="tab"])) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:where(.root) :where(a) {
+  color: inherit;
+}
+
+.root :focus-visible {
+  outline: 3px solid var(--W);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--K);
+}
+
+@media (max-width: 700px) {
+  .root {
+    /* Two header rows on phones: tabs and controls, then the scene slate. */
+    --top: 104px;
+    --tlh: 128px;
+    --padx: 18px;
+  }
+}
+
+@media (max-height: 620px) and (min-width: 701px) {
+  .root {
+    --top: 66px;
+    --tlh: 120px;
+  }
+}

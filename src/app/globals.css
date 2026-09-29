@@ -63,14 +63,16 @@ body {
   outline-offset: 2px;
 }
 
-/* Button reset */
-button {
-  font-family: inherit;
-  cursor: pointer;
-  border: none;
-  background: none;
-  padding: 0;
-  margin: 0;
+/* Button reset - in the base layer so Tailwind utilities (e.g. px-3 on the view tabs) can override it */
+@layer base {
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 0;
+    margin: 0;
+  }
 }
 
 /* Link reset */

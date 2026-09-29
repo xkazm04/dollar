@@ -1,0 +1,201 @@
+.tl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--tlh);
+  z-index: 40;
+  background: #0f0d0a;
+  color: var(--W);
+  display: flex;
+  flex-direction: column;
+  padding: 8px clamp(12px, 2vw, 28px) 10px;
+  box-shadow: 0 -1px 0 rgba(246, 238, 219, 0.14);
+  transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.tl[data-hidden] {
+  transform: translateY(105%);
+}
+
+/* Torn top edge. */
+.tl::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -7px;
+  height: 8px;
+  background: #0f0d0a;
+  clip-path: polygon(0 60%, 4% 20%, 9% 70%, 15% 30%, 22% 65%, 30% 25%, 37% 70%, 45% 35%, 53% 72%, 61% 28%, 69% 66%, 76% 32%, 84% 70%, 91% 30%, 96% 64%, 100% 40%, 100% 100%, 0 100%);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 34px;
+  flex: none;
+}
+
+.keys {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  opacity: 0.62;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.keys kbd {
+  font-family: inherit;
+  border: 1px solid rgba(246, 238, 219, 0.4);
+  padding: 0 4px;
+  margin: 0 2px;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.lbl {
+  flex: none;
+  width: 28px;
+  display: grid;
+  grid-template-rows: 16px 1fr 18px;
+  row-gap: 4px;
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  opacity: 0.55;
+  text-align: center;
+}
+
+.lbl span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(246, 238, 219, 0.25);
+}
+
+.scroll {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.lanes {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-rows: 16px 1fr 18px;
+  row-gap: 4px;
+  min-width: 100%;
+  /* Clips may still be swiped sideways on phones; the scrub surfaces take over the pointer. */
+  touch-action: pan-x;
+}
+
+.ruler {
+  position: relative;
+  cursor: ew-resize;
+  touch-action: none;
+  background:
+    linear-gradient(90deg, rgba(246, 238, 219, 0.55) 1px, transparent 1px) 0 100% / calc(100% / var(--scenes, 11)) 10px repeat-x,
+    linear-gradient(90deg, rgba(246, 238, 219, 0.3) 1px, transparent 1px) 0 100% / calc(100% / (var(--scenes, 11) * 6)) 5px repeat-x;
+  border-bottom: 1px solid rgba(246, 238, 219, 0.25);
+}
+
+.ruler span {
+  position: absolute;
+  top: 0;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  opacity: 0.7;
+  padding-left: 4px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.a1 {
+  position: relative;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.a1 svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ph {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #ff5a36;
+  pointer-events: none;
+  z-index: 3;
+  will-change: transform;
+}
+
+.ph::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: -7px;
+  width: 16px;
+  height: 14px;
+  background: #ff5a36;
+  clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+}
+
+.phGrab {
+  position: absolute;
+  top: -4px;
+  height: 22px;
+  width: 26px;
+  margin-left: -13px;
+  left: 0;
+  z-index: 4;
+  cursor: grab;
+  touch-action: none;
+}
+
+:global([data-motion="reduced"]) .tl {
+  transition-duration: 0.2s;
+}
+
+@media (max-width: 700px) {
+  .lanes {
+    grid-template-rows: 16px 1fr 0;
+    min-width: 1180px;
+  }
+
+  .a1,
+  .keys,
+  .lbl {
+    display: none;
+  }
+
+  .scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+}
+
+@media (max-height: 620px) and (min-width: 701px) {
+  .keys {
+    display: none;
+  }
+}

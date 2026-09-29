@@ -1,0 +1,199 @@
+/* Chrome labels are black paper tags with slightly skewed cut edges. */
+.tag {
+  background: var(--K);
+  color: var(--W);
+  clip-path: polygon(0 4%, 99% 0, 100% 96%, 1% 100%);
+}
+
+.header {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.header > * {
+  pointer-events: auto;
+}
+
+/* ---- scene slate (top left) ---- */
+.loc {
+  position: absolute;
+  left: clamp(12px, 2vw, 28px);
+  top: 14px;
+  padding: 9px 14px 9px 12px;
+  max-width: min(60vw, 520px);
+  transition: opacity 0.4s, transform 0.4s;
+}
+
+.l1 {
+  font-family: var(--f-cond);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  gap: 0.7em;
+  align-items: baseline;
+}
+
+.sc {
+  font-family: var(--f-mono);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--marker);
+  font-size: 13px;
+}
+
+.l2 {
+  display: flex;
+  gap: 14px;
+  font-size: 12.5px;
+  margin-top: 3px;
+  opacity: 0.88;
+  white-space: nowrap;
+}
+
+.l2 button {
+  padding: 2px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 190px;
+}
+
+.l2 button:hover {
+  color: var(--marker);
+  text-decoration: underline;
+}
+
+/* ---- controls (top right) ---- */
+.ctl {
+  position: absolute;
+  right: clamp(12px, 2vw, 28px);
+  top: 14px;
+  display: flex;
+  gap: 8px;
+  transition: opacity 0.4s, transform 0.4s;
+}
+
+.button {
+  height: 40px;
+  min-width: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 11px;
+  font-family: var(--f-cond);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 12.5px;
+  text-decoration: none;
+  transition: transform 0.15s, background 0.15s;
+}
+
+.button:hover {
+  transform: translateY(-2px);
+  background: #2b251d;
+}
+
+.button svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.sound[aria-pressed="true"] .soundText {
+  color: var(--marker);
+}
+
+/* The shell's view tabs, themed as a black paper label with condensed type. */
+.tabs {
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 3px;
+  --tabs-font: var(--f-cond);
+  --tabs-size: 12.5px;
+  --tabs-tracking: 0.14em;
+  --tabs-transform: uppercase;
+  --tabs-fg: rgba(246, 238, 219, 0.62);
+  --tabs-fg-active: var(--K);
+  --tabs-bg: transparent;
+  --tabs-bg-active: var(--marker);
+  --tabs-border: transparent;
+  --tabs-radius: 0;
+  font-weight: 500;
+}
+
+/* globals.css resets every button's padding (unlayered), which beats the tabs' px-3 py-1.5. */
+.tabs [role="tab"] {
+  padding: 6px 12px;
+  font-weight: 500;
+}
+
+.tabs [role="tab"]:hover {
+  color: var(--W) !important;
+}
+
+.tabs [role="tab"][aria-selected="true"]:hover {
+  color: var(--K) !important;
+}
+
+.header[data-hidden] .loc,
+.header[data-hidden] .ctl {
+  opacity: 0;
+  transform: translateY(-12px);
+  pointer-events: none;
+}
+
+:global([data-motion="reduced"]) .button {
+  transition: none;
+}
+
+@media (max-width: 700px) {
+  /* Row 1: tabs left, sound and social right. Row 2: the slate. */
+  .ctl {
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    gap: 6px;
+  }
+
+  .tabs {
+    height: 36px;
+    margin-right: auto;
+    padding: 0 2px;
+    --tabs-size: 10.5px;
+    --tabs-tracking: 0.07em;
+  }
+
+  .tabs [role="tab"] {
+    padding: 5px 9px;
+  }
+
+  .button {
+    height: 36px;
+    min-width: 36px;
+    padding: 0 8px;
+  }
+
+  .soundText {
+    display: none;
+  }
+
+  .loc {
+    top: 54px;
+    left: 12px;
+    max-width: calc(100% - 24px);
+  }
+
+  .l2 {
+    display: none;
+  }
+}

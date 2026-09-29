@@ -1,0 +1,395 @@
+/* Non-linear-editor timeline: track heads, ruler, link arcs, lanes with clips, playhead. */
+
+.tl {
+  display: grid;
+  grid-template-columns: var(--hw) minmax(0, 1fr);
+  gap: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---------- track heads ---------- */
+.heads {
+  display: flex;
+  flex-direction: column;
+  padding-top: 0;
+}
+.hd {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 10px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.hdRuler {
+  height: var(--rh);
+}
+.hdArcs {
+  height: var(--ah);
+  color: var(--dim);
+}
+.hdLane {
+  height: var(--lh);
+  margin-bottom: 2px;
+  color: var(--bone2);
+}
+.hdLane .sw {
+  width: 9px;
+  height: 9px;
+  border-radius: 1px;
+  flex: none;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3);
+}
+.hdLane em {
+  font-style: normal;
+  color: var(--dim);
+}
+
+/* ---------- body ---------- */
+.body {
+  position: relative;
+  min-width: 0;
+  touch-action: none;
+  cursor: col-resize;
+  --sec: 3%;
+}
+.body.dragging {
+  cursor: grabbing;
+}
+
+.ruler {
+  position: relative;
+  height: var(--rh);
+  border-bottom: 1px solid var(--hair2);
+  font: 500 10px/1 var(--mono);
+  color: var(--mute);
+  background: linear-gradient(90deg, var(--hair) 1px, transparent 1px) 0 100% / var(--sec) 5px repeat-x;
+}
+.tk {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 6px;
+  background: var(--hair2);
+}
+.tk.major {
+  height: 11px;
+  background: var(--bone2);
+}
+.tlLabel {
+  position: absolute;
+  top: 1px;
+  transform: translateX(4px);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+.reg {
+  position: absolute;
+  top: 0;
+  height: 3px;
+  background: var(--bone2);
+}
+
+/* ---------- link arcs ---------- */
+.arcs {
+  display: block;
+  width: 100%;
+  height: var(--ah);
+  overflow: visible;
+}
+.arc {
+  fill: none;
+  stroke: rgba(236, 230, 216, 0.34);
+  stroke-width: 1;
+  transition:
+    stroke 0.2s,
+    stroke-width 0.2s,
+    opacity 0.2s;
+}
+.arc.on {
+  stroke: var(--sig);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 5;
+  animation: flow 1s linear infinite;
+}
+.arcs.hasOn .arc:not(.on) {
+  opacity: 0.35;
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -9;
+  }
+}
+.stem {
+  stroke: rgba(236, 230, 216, 0.16);
+  stroke-width: 1;
+  stroke-dasharray: 1 3;
+}
+.nd {
+  fill: var(--ink);
+  stroke: rgba(236, 230, 216, 0.6);
+  stroke-width: 1.2;
+  transition:
+    fill 0.2s,
+    stroke 0.2s,
+    r 0.2s;
+}
+.nd.on {
+  fill: var(--sig);
+  stroke: var(--sig);
+}
+
+/* ---------- lanes + clips ---------- */
+.lanes {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lane {
+  position: relative;
+  height: var(--lh);
+  background:
+    linear-gradient(90deg, rgba(236, 230, 216, 0.045) 1px, transparent 1px) 0 0 / var(--sec) 100%,
+    rgba(236, 230, 216, 0.028);
+  border-top: 1px solid var(--hair);
+}
+.clip {
+  position: absolute;
+  top: 1px;
+  height: calc(var(--lh) - 1px);
+  left: calc(var(--s) * 100%);
+  width: calc(var(--w) * 100% - 2px);
+  --c: #888;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 40%, #0b0b0e), color-mix(in srgb, var(--c) 22%, #0b0b0e));
+  border-top: 2px solid var(--c);
+  border-radius: 2px;
+  color: var(--bone);
+  text-align: left;
+  padding: 0 5px 5px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  overflow: visible;
+  transition:
+    transform 0.22s var(--ease),
+    box-shadow 0.22s,
+    opacity 0.25s,
+    filter 0.25s;
+  font: 600 11px/1 var(--disp);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.clNum {
+  font: 500 9px var(--mono);
+  color: var(--c);
+  letter-spacing: 0.06em;
+  flex: none;
+  filter: brightness(1.25);
+}
+/* Grows to the free width so overflow can be measured independently of the text shown. */
+.clTitle {
+  flex: 1 1 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.rb {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: repeating-linear-gradient(135deg, rgba(236, 230, 216, 0.34) 0 1px, transparent 1px 4px);
+}
+.rb i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--p) * 1%);
+  background: var(--c);
+  box-shadow: 0 0 9px var(--c);
+}
+.liveTag {
+  position: absolute;
+  right: 3px;
+  top: 2px;
+  font: 700 8.5px/1 var(--mono);
+  letter-spacing: 0.1em;
+  background: var(--sig);
+  color: var(--sig-ink);
+  padding: 2px 4px 2px;
+  border-radius: 1px;
+}
+.liveTag + .clTitle {
+  padding-right: 32px;
+}
+/* Chapter keyframes: one per feature, lit as its lower third lands. */
+.cm {
+  position: absolute;
+  top: -6px;
+  width: 7px;
+  height: 7px;
+  background: var(--ink);
+  border: 1px solid var(--bone2);
+  transform: translateX(-50%) rotate(45deg);
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.cm.on {
+  background: var(--sig);
+  border-color: var(--sig);
+  box-shadow: 0 0 8px var(--sig);
+}
+/* Transition-in marker at the clip head. */
+.tm {
+  position: absolute;
+  left: -1px;
+  bottom: -4px;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 5px solid var(--bone2);
+  transform: translateX(-50%);
+  opacity: 0.7;
+}
+.clip:hover,
+.clip.isHover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.6),
+    0 0 0 1px color-mix(in srgb, var(--c) 70%, transparent);
+}
+.clip.isCur {
+  box-shadow: 0 0 0 1px var(--bone2);
+}
+.clip.isLink {
+  box-shadow:
+    0 0 0 1px var(--c),
+    0 0 14px color-mix(in srgb, var(--c) 60%, transparent);
+}
+.clip.isHeld,
+.clip.isHeld.isLink {
+  box-shadow:
+    0 0 0 2px var(--sig),
+    0 0 22px rgba(214, 255, 58, 0.35);
+  z-index: 3;
+}
+.tl.hasDim .clip:not(.isCur):not(.isHeld):not(.isLink):not(.isHover) {
+  opacity: 0.5;
+}
+.clip.paper {
+  background: linear-gradient(180deg, #77797f, #5b5d63);
+  color: #f6f2e8;
+}
+
+/* ---------- playhead ---------- */
+.playhead {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  z-index: 6;
+  pointer-events: none;
+  will-change: transform;
+}
+.playhead::before {
+  content: "";
+  position: absolute;
+  left: -0.5px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--sig);
+  box-shadow: 0 0 8px var(--sig);
+}
+.playhead i {
+  position: absolute;
+  left: -6px;
+  top: 0;
+  width: 12px;
+  height: 11px;
+  background: var(--sig);
+  clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+}
+
+@media (min-width: 1500px) and (min-height: 900px) {
+  .clip {
+    font-size: 13.5px;
+    padding: 0 8px 6px;
+  }
+  .clNum {
+    font-size: 10.5px;
+  }
+  .rb {
+    height: 5px;
+  }
+  .hd {
+    font-size: 11.5px;
+  }
+  .ruler {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arc.on {
+    animation: none;
+  }
+}
+
+/* Phones: a scrubber strip of clips without labels. */
+@media (max-width: 760px) {
+  .tl {
+    display: block;
+  }
+  .heads {
+    display: none;
+  }
+  .body {
+    height: 34px;
+  }
+  .ruler,
+  .arcs {
+    display: none;
+  }
+  .lanes {
+    display: block;
+    position: absolute;
+    inset: 6px 0 6px 0;
+    gap: 0;
+  }
+  .lane {
+    display: contents;
+  }
+  .clip {
+    top: 0;
+    height: 100%;
+    padding: 0;
+    border-top-width: 3px;
+    font-size: 0;
+  }
+  .clNum,
+  .clTitle,
+  .cm,
+  .tm,
+  .liveTag {
+    display: none;
+  }
+  .rb {
+    height: 4px;
+  }
+  .playhead {
+    top: 0;
+    bottom: 0;
+  }
+}

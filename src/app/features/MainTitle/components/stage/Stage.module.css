@@ -1,0 +1,16 @@
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--field);
+  color: var(--ink);
+  isolation: isolate;
+}
+
+.decor,
+.decor svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}

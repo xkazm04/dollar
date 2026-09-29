@@ -1,0 +1,88 @@
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.btn {
+  flex: none;
+  white-space: nowrap;
+  width: 34px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid rgba(246, 238, 219, 0.3);
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.btn:hover {
+  background: rgba(246, 238, 219, 0.12);
+  border-color: rgba(246, 238, 219, 0.7);
+}
+
+.btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.play {
+  width: auto;
+  padding: 0 12px 0 10px;
+  display: flex;
+  gap: 8px;
+  font-family: var(--f-cond);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 12.5px;
+  background: var(--marker);
+  color: var(--K);
+  border-color: var(--marker);
+}
+
+.play:hover {
+  background: #ffe27a;
+  border-color: #ffe27a;
+}
+
+.tc {
+  flex: none;
+  font-family: var(--f-mono);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: var(--marker);
+  margin-left: 10px;
+  padding: 3px 8px;
+  background: #000;
+  border: 1px solid rgba(246, 238, 219, 0.18);
+  /* Reserve the width of "00:00:00:00" before the first paint. */
+  min-width: calc(11ch + 16px);
+  min-height: calc(1.5em + 6px);
+}
+
+.now {
+  min-width: 0;
+  flex: 0 1 auto;
+  font-family: var(--f-cond);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 12.5px;
+  opacity: 0.85;
+  margin-left: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:global([data-motion="reduced"]) .btn {
+  transition: none;
+}
+
+@media (max-width: 700px) {
+  .now {
+    display: none;
+  }
+}

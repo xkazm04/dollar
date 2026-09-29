@@ -1,0 +1,77 @@
+.still {
+  position: absolute;
+  right: 0;
+  bottom: 3%;
+  width: min(58%, 400px);
+  transform: rotate(-3deg);
+  animation: stillIn 0.7s steps(6, end) 0.45s both;
+  z-index: 2;
+}
+
+@keyframes stillIn {
+  from {
+    transform: translate(40px, 120px) rotate(12deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+}
+
+.mat {
+  background: var(--W);
+  padding: 10px 10px 8px;
+  box-shadow: 4px 5px 0 rgba(10, 6, 2, 0.28);
+}
+
+.mat img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mat figcaption {
+  font-family: var(--f-cond);
+  font-size: 12.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--K);
+  padding-top: 7px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tape {
+  position: absolute;
+  width: 74px;
+  height: 22px;
+  background: rgba(246, 238, 219, 0.82);
+  top: -10px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
+  z-index: 1;
+}
+
+.tapeA {
+  left: -14px;
+  transform: rotate(-24deg);
+}
+
+.tapeB {
+  right: -16px;
+  transform: rotate(18deg);
+}
+
+:global([data-motion="reduced"]) .still {
+  animation: none;
+}
+
+@media (max-width: 700px) {
+  .still {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    margin: 6px 0 12px;
+  }
+}

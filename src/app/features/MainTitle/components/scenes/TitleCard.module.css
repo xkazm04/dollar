@@ -1,0 +1,107 @@
+.tc {
+  position: relative;
+  align-self: center;
+  justify-self: start;
+  width: 100%;
+  z-index: 1;
+}
+
+.pre {
+  display: inline-block;
+  font-family: var(--f-cond);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.34em;
+  font-size: clamp(12px, 1.7vh, 16px);
+  padding: 0.45em 0.9em 0.4em;
+  background: var(--ink);
+  color: var(--field);
+  clip-path: polygon(0 8%, 100% 0, 98% 100%, 1% 92%);
+  margin-bottom: clamp(10px, 2vh, 20px);
+}
+
+.title {
+  font-family: var(--f-disp);
+  font-weight: 400;
+  line-height: 0.86;
+  text-transform: uppercase;
+  /* Refined by the fit routine; this is the pre-hydration estimate. */
+  font-size: min(150px, 21.5vh);
+  white-space: nowrap;
+  position: relative;
+  outline-offset: 6px;
+  --l-step: 55ms;
+  --l-offset: var(--ld, 0.25s);
+  --l-dur: 0.6s;
+}
+
+.word {
+  display: block;
+  position: relative;
+}
+
+.word2 {
+  margin-top: 0.06em;
+  display: inline-block;
+  padding: 0.02em 0.12em 0 0.08em;
+  margin-left: 0.34em;
+}
+
+.slab {
+  position: absolute;
+  inset: -0.02em -0.06em -0.04em -0.08em;
+  background: var(--ink);
+  clip-path: polygon(0 6%, 31% 0, 68% 4%, 100% 0, 98% 52%, 100% 100%, 62% 95%, 27% 100%, 2% 96%, 0 48%);
+  transform-origin: 0 50%;
+  animation: slab 0.5s steps(5, end) var(--sd, 0.62s) both;
+}
+
+@keyframes slab {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.slabText {
+  position: relative;
+  color: var(--field);
+}
+
+.tag {
+  font-family: var(--f-body);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(18px, 1.3vw + 1vh, 28px);
+  margin-top: clamp(12px, 2.4vh, 26px);
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+
+.tag::before {
+  content: "";
+  width: 2.2em;
+  height: 3px;
+  background: currentColor;
+}
+
+.disc {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  right: -2%;
+  top: -26%;
+  width: 44%;
+  aspect-ratio: 1;
+}
+
+:global([data-motion="reduced"]) .slab,
+:global([data-settled]) .slab {
+  animation: none;
+}
+
+@media (max-width: 700px) {
+  .tc {
+    margin-top: 10px;
+  }
+}

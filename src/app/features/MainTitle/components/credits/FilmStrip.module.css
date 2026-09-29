@@ -1,0 +1,61 @@
+.film {
+  display: flex;
+  gap: 3px;
+  background: var(--K);
+  padding: 9px 5px;
+  height: calc(var(--k, 1) * clamp(30px, 4vh, 38px));
+  position: relative;
+  max-width: 360px;
+  clip-path: polygon(0 4%, 100% 0, 99.4% 100%, 0.4% 96%);
+}
+
+/* Sprocket holes along both edges. */
+.film::before,
+.film::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, rgba(246, 238, 219, 0.75) 0 5px, transparent 5px 11px);
+}
+
+.film::before {
+  top: 2.5px;
+}
+
+.film::after {
+  bottom: 2.5px;
+}
+
+.film b {
+  flex: 1;
+  background: #3b352d;
+  position: relative;
+  overflow: hidden;
+  animation: frameIn 0.3s steps(2, end) both;
+  animation-delay: calc(var(--i) * 28ms + 0.6s);
+}
+
+.film b.on {
+  background: var(--W);
+}
+
+.film b.part::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--W);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p));
+}
+
+@keyframes frameIn {
+  from {
+    opacity: 0;
+  }
+}
+
+:global([data-motion="reduced"]) .film b {
+  animation: none;
+}
